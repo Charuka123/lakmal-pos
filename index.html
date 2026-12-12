@@ -1,0 +1,3269 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta id="meta-theme-color" name="theme-color" content="#0b0e14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lakmal POS" />
+  <link id="pwa-manifest-link" rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <title>Lakmal Booshop — Advanced Mobile POS</title>
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: 'rgb(var(--c-obsidian) / <alpha-value>)',
+            card: 'rgb(var(--c-card) / <alpha-value>)',
+            cardHover: 'rgb(var(--c-card-hover) / <alpha-value>)',
+            borderDark: 'rgb(var(--c-border) / <alpha-value>)',
+            gold: 'rgb(var(--c-gold) / <alpha-value>)',
+            goldBright: 'rgb(var(--c-gold-bright) / <alpha-value>)',
+            emeraldAcc: 'rgb(var(--c-emerald) / <alpha-value>)',
+            crimsonAcc: 'rgb(var(--c-crimson) / <alpha-value>)',
+            amberAcc: 'rgb(var(--c-amber) / <alpha-value>)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- html2canvas & Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Firebase v10 Compat SDKs for Multi-Device Cloud Sync & Offline Persistence -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    /* Theme Design Tokens */
+    :root, html.dark {
+      --c-obsidian: 11 14 20;
+      --c-card: 19 24 34;
+      --c-card-hover: 26 32 45;
+      --c-border: 35 42 56;
+      --c-gold: 245 185 66;
+      --c-gold-bright: 250 204 21;
+      --c-emerald: 16 185 129;
+      --c-crimson: 239 68 68;
+      --c-amber: 245 158 11;
+    }
+
+    html.light {
+      --c-obsidian: 244 246 249;
+      --c-card: 255 255 255;
+      --c-card-hover: 241 245 249;
+      --c-border: 226 232 240;
+      --c-gold: 217 119 6;
+      --c-gold-bright: 180 83 9;
+      --c-emerald: 5 150 105;
+      --c-crimson: 220 38 38;
+      --c-amber: 217 119 6;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: rgb(var(--c-obsidian));
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: rgb(var(--c-obsidian)); }
+    ::-webkit-scrollbar-thumb { background: rgb(var(--c-border)); border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .gold-gradient {
+      background: linear-gradient(135deg, #d4af37 0%, #f5b942 100%);
+    }
+    .safe-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .thermal-paper {
+      background: #ffffff;
+      color: #111827;
+      font-family: 'JetBrains Mono', monospace;
+      width: 100%;
+      max-width: 310px;
+      margin: 0 auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Light (White) Theme Overrides for Clean Contrast */
+    html.light body { color: #0f172a; }
+    html.light .text-white { color: #0f172a !important; }
+    html.light .text-gray-100 { color: #0f172a !important; }
+    html.light .text-gray-200 { color: #1e293b !important; }
+    html.light .text-gray-300 { color: #334155 !important; }
+    html.light .text-gray-400 { color: #64748b !important; }
+    html.light .text-gray-500 { color: #64748b !important; }
+    html.light .placeholder-gray-500::placeholder { color: #94a3b8 !important; }
+    html.light .bg-crimsonAcc.text-white,
+    html.light .bg-red-600.text-white { color: #ffffff !important; }
+    html.light .gold-gradient { color: #0b0e14 !important; }
+    html.light .bg-gold.text-obsidian,
+    html.light .bg-emeraldAcc.text-obsidian { color: #ffffff !important; }
+    html.light .bg-card { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); }
+    html.light .bg-gradient-to-br { background: linear-gradient(135deg, #ffffff 0%, #fef9e7 100%) !important; }
+    html.light .thermal-paper { box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14); border: 1px solid #e2e8f0; }
+
+    /* Print-ready A4 Report Styling */
+    #print-report-container { display: none; }
+    @media print {
+      body { background: #ffffff !important; color: #111827 !important; }
+      #app-shell, .modal-backdrop, #toast { display: none !important; }
+      #print-report-container {
+        display: block !important;
+        padding: 16px;
+        font-family: 'Inter', sans-serif;
+        color: #111827;
+      }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-gray-100 min-h-screen flex flex-col select-none">
+
+  <!-- ==================== APP SHELL ==================== -->
+  <div id="app-shell" class="flex-1 flex flex-col min-h-screen">
+
+    <!-- STICKY TOP HEADER -->
+    <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderDark px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center text-obsidian font-extrabold shadow-lg shadow-gold/20 shrink-0">
+          <i class="fa-solid fa-book-open text-base"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="header-shop-name" class="text-base font-bold tracking-tight text-white leading-tight truncate">Lakmal Booshop</h1>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="sync-status-pill" class="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-300 bg-card border border-borderDark px-2 py-0.5 rounded-full">
+              <span id="sync-emoji">⚪</span>
+              <span id="sync-text">Connecting...</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="header-install-btn" onclick="triggerPWAInstall()" class="hidden px-2.5 py-2 rounded-xl gold-gradient text-obsidian font-extrabold text-[11px] items-center gap-1 shadow-md active:scale-95 transition">
+          <i class="fa-solid fa-mobile-screen-button"></i> Install
+        </button>
+        <button onclick="openSettingsModal()" aria-label="Settings" class="w-10 h-10 rounded-xl bg-card border border-borderDark flex items-center justify-center text-gold hover:bg-cardHover active:scale-95 transition">
+          <i class="fa-solid fa-gear text-lg"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 w-full max-w-2xl mx-auto px-3.5 pt-3 pb-28">
+
+      <!-- ==================== TAB 1: POS ==================== -->
+      <section id="tab-pos" class="tab-section space-y-3">
+        <!-- Search Bar -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <input id="pos-search" type="text" placeholder="Search by item name or SKU code..." oninput="renderPOS()"
+            class="w-full bg-card border border-borderDark rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold transition" />
+        </div>
+
+        <!-- Quick Services Bar (Photocopy, Printouts, Laminating, Binding) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between px-0.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-bolt text-gold"></i> Quick Services
+            </span>
+            <div class="flex items-center gap-2">
+              <button onclick="openCustomServiceModal()" class="text-[11px] font-bold text-goldBright hover:underline">
+                <i class="fa-solid fa-plus mr-0.5"></i> Custom Qty/Amt
+              </button>
+              <button onclick="openManageServicesModal()" class="text-[11px] font-semibold text-gray-400 hover:text-gold">
+                <i class="fa-solid fa-sliders"></i>
+              </button>
+            </div>
+          </div>
+          <div id="pos-quick-services" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="pos-categories" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Product Grid -->
+        <div id="pos-product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+        <!-- Empty State -->
+        <div id="pos-empty" class="hidden text-center py-12 px-4 bg-card border border-borderDark rounded-2xl">
+          <i class="fa-solid fa-box-open text-4xl text-gold/50 mb-3"></i>
+          <h3 class="text-base font-semibold text-white">No Products Found</h3>
+          <p class="text-xs text-gray-400 mt-1 mb-4">Add items in Stock or load sample Sri Lankan bookshop data to start billing.</p>
+          <button onclick="loadSampleData()" class="px-4 py-2.5 rounded-xl gold-gradient text-obsidian font-bold text-xs shadow-lg active:scale-95 transition">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Load Sample Bookshop Data
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: CUSTOMERS & LOANS ==================== -->
+      <section id="tab-customers" class="tab-section hidden space-y-3">
+        <!-- Total Outstanding Credit Banner -->
+        <div class="bg-gradient-to-br from-card to-[#1e1b14] border border-gold/30 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] text-gray-400 font-semibold uppercase tracking-wider">Total Outstanding Credit (ණය)</p>
+            <h2 id="cust-total-credit" class="text-2xl font-extrabold text-goldBright mt-0.5">Rs. 0.00</h2>
+            <p id="cust-count-summary" class="text-[11px] text-gray-400 mt-0.5">0 Customers • 0 with balance</p>
+          </div>
+          <button onclick="openCustomerFormModal()" class="px-3.5 py-2.5 rounded-xl gold-gradient text-obsidian font-bold text-xs shadow-lg active:scale-95 transition shrink-0">
+            <i class="fa-solid fa-user-plus mr-1"></i> Add
+          </button>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <input id="cust-search" type="text" placeholder="Search customer name or phone..." oninput="renderCustomers()"
+            class="w-full bg-card border border-borderDark rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold" />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="cust-filter-all" onclick="setCustomerFilter('all')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gold text-obsidian transition">All Customers</button>
+          <button id="cust-filter-loan" onclick="setCustomerFilter('loan')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition">Has Loan Balance</button>
+        </div>
+
+        <!-- Customer List -->
+        <div id="customers-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== TAB 3: STOCK (INVENTORY) ==================== -->
+      <section id="tab-stock" class="tab-section hidden space-y-3">
+        <!-- Summary Strip -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-card border border-borderDark rounded-xl p-2.5 text-center">
+            <p class="text-[10px] text-gray-400 font-medium">Products</p>
+            <p id="stock-sum-count" class="text-sm font-extrabold text-white mt-0.5">0</p>
+          </div>
+          <div class="bg-card border border-borderDark rounded-xl p-2.5 text-center">
+            <p class="text-[10px] text-gray-400 font-medium">Stock Value (Cost)</p>
+            <p id="stock-sum-value" class="text-xs font-extrabold text-goldBright mt-1 truncate">Rs. 0</p>
+          </div>
+          <div class="bg-card border border-borderDark rounded-xl p-2.5 text-center">
+            <p class="text-[10px] text-gray-400 font-medium">Low Stock</p>
+            <p id="stock-sum-low" class="text-sm font-extrabold text-crimsonAcc mt-0.5">0</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+            <input id="stock-search" type="text" placeholder="Search name, SKU, category..." oninput="renderStock()"
+              class="w-full bg-card border border-borderDark rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold" />
+          </div>
+          <button onclick="openProductModal()" class="px-3.5 py-2.5 rounded-xl gold-gradient text-obsidian font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition shrink-0">
+            <i class="fa-solid fa-plus"></i> Add Item
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="stock-filter-all" onclick="setStockFilter('all')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gold text-obsidian transition">All Items</button>
+          <button id="stock-filter-low" onclick="setStockFilter('low')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition">Low Stock</button>
+        </div>
+
+        <div id="stock-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== TAB 4: BILLS HISTORY ==================== -->
+      <section id="tab-bills" class="tab-section hidden space-y-3">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+          <input id="bills-search" type="text" placeholder="Search Bill # (e.g. LB-1001) or Customer..." oninput="renderBills()"
+            class="w-full bg-card border border-borderDark rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold" />
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button id="bill-filter-all" onclick="setBillFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-gold text-obsidian transition shrink-0">All</button>
+          <button id="bill-filter-Paid" onclick="setBillFilter('Paid')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition shrink-0">Paid</button>
+          <button id="bill-filter-Partial" onclick="setBillFilter('Partial')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition shrink-0">Partial</button>
+          <button id="bill-filter-Unpaid" onclick="setBillFilter('Unpaid')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition shrink-0">Unpaid</button>
+          <button id="bill-filter-Voided" onclick="setBillFilter('Voided')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition shrink-0">Voided</button>
+        </div>
+
+        <div id="bills-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== TAB 5: ACCOUNTS & REPORTS ==================== -->
+      <section id="tab-accounts" class="tab-section hidden space-y-3">
+        <!-- Date Range Filter Pills -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar bg-card border border-borderDark rounded-xl p-1 flex-1">
+            <button onclick="setAccountPeriod('today')" id="acc-period-today" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-gold text-obsidian whitespace-nowrap transition">Today</button>
+            <button onclick="setAccountPeriod('week')" id="acc-period-week" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-gray-400 whitespace-nowrap transition">Week</button>
+            <button onclick="setAccountPeriod('month')" id="acc-period-month" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-gray-400 whitespace-nowrap transition">Month</button>
+            <button onclick="setAccountPeriod('all')" id="acc-period-all" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-gray-400 whitespace-nowrap transition">All</button>
+            <button onclick="setAccountPeriod('custom')" id="acc-period-custom" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-gray-400 whitespace-nowrap transition">Custom</button>
+          </div>
+          <button onclick="openTransactionModal()" class="px-3 py-2 rounded-xl gold-gradient text-obsidian font-bold text-xs shadow-md active:scale-95 transition shrink-0">
+            <i class="fa-solid fa-plus mr-1"></i> Entry
+          </button>
+        </div>
+
+        <!-- Custom Date Range Inputs -->
+        <div id="acc-custom-dates" class="hidden grid grid-cols-2 gap-2 bg-card border border-borderDark rounded-xl p-2.5">
+          <div>
+            <label class="text-[10px] text-gray-400 block mb-1">From Date</label>
+            <input id="acc-date-from" type="date" onchange="renderAccounts()" class="w-full bg-obsidian border border-borderDark rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="text-[10px] text-gray-400 block mb-1">To Date</label>
+            <input id="acc-date-to" type="date" onchange="renderAccounts()" class="w-full bg-obsidian border border-borderDark rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <!-- KPI Dashboard Grid -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-card border border-borderDark rounded-2xl p-3">
+            <p class="text-[10px] text-gray-400 font-medium">Total Sales (Net)</p>
+            <p id="acc-total-sales" class="text-sm font-extrabold text-white mt-0.5">Rs. 0.00</p>
+            <p id="acc-gross-sales" class="text-[10px] text-gray-500 mt-0.5">Gross: Rs. 0.00</p>
+          </div>
+          <div class="bg-card border border-borderDark rounded-2xl p-3">
+            <p class="text-[10px] text-gray-400 font-medium">Cash Inflow</p>
+            <p id="acc-cash-inflow" class="text-sm font-extrabold text-emeraldAcc mt-0.5">Rs. 0.00</p>
+            <p class="text-[10px] text-gray-500 mt-0.5">Sales + Loans + Other</p>
+          </div>
+          <div class="bg-card border border-borderDark rounded-2xl p-3">
+            <p class="text-[10px] text-gray-400 font-medium">Credit Given</p>
+            <p id="acc-credit-given" class="text-sm font-extrabold text-amberAcc mt-0.5">Rs. 0.00</p>
+            <p class="text-[10px] text-gray-500 mt-0.5">Unpaid in period</p>
+          </div>
+          <div class="bg-card border border-borderDark rounded-2xl p-3">
+            <p class="text-[10px] text-gray-400 font-medium">Total Expenses</p>
+            <p id="acc-total-expenses" class="text-sm font-extrabold text-crimsonAcc mt-0.5">Rs. 0.00</p>
+            <p class="text-[10px] text-gray-500 mt-0.5">Operational & Stock</p>
+          </div>
+          <div class="bg-card border border-borderDark rounded-2xl p-3">
+            <p class="text-[10px] text-gray-400 font-medium">Gross Profit</p>
+            <p id="acc-gross-profit" class="text-sm font-extrabold text-goldBright mt-0.5">Rs. 0.00</p>
+            <p class="text-[10px] text-gray-500 mt-0.5">Sales minus COGS</p>
+          </div>
+          <div class="bg-gradient-to-br from-card to-[#1e1b14] border border-gold/40 rounded-2xl p-3">
+            <p class="text-[10px] text-gold font-bold uppercase">Net Profit</p>
+            <p id="acc-net-profit" class="text-sm font-extrabold text-emeraldAcc mt-0.5">Rs. 0.00</p>
+            <p class="text-[10px] text-gray-400 mt-0.5">Gross Profit - Exp</p>
+          </div>
+        </div>
+
+        <!-- Export & Share Reports Bar -->
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="exportReportCSV()" class="py-2.5 px-2 rounded-xl bg-card border border-borderDark text-gray-200 font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <i class="fa-solid fa-file-csv text-emeraldAcc"></i> CSV / Excel
+          </button>
+          <button onclick="printFinancialReport()" class="py-2.5 px-2 rounded-xl bg-card border border-borderDark text-gray-200 font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <i class="fa-solid fa-file-pdf text-goldBright"></i> PDF / Print
+          </button>
+          <button onclick="shareReportWhatsApp()" class="py-2.5 px-2 rounded-xl bg-emeraldAcc/15 border border-emeraldAcc/30 text-emeraldAcc font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <i class="fa-brands fa-whatsapp"></i> Summary
+          </button>
+        </div>
+
+        <!-- Interactive Chart Card -->
+        <div class="bg-card border border-borderDark rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-white">Financial Overview</h3>
+            <div class="flex bg-obsidian rounded-lg p-0.5 border border-borderDark">
+              <button id="chart-mode-bar" onclick="setChartMode('bar')" class="px-2 py-1 rounded-md text-[10px] font-bold bg-gold text-obsidian">In vs Out</button>
+              <button id="chart-mode-doughnut" onclick="setChartMode('doughnut')" class="px-2 py-1 rounded-md text-[10px] font-bold text-gray-400">Expenses</button>
+            </div>
+          </div>
+          <div class="h-44 relative w-full">
+            <canvas id="accounts-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Ledger Tabs -->
+        <div class="flex items-center justify-between pt-1">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400">Transaction Ledger</h3>
+          <div class="flex gap-1">
+            <button id="ledger-tab-all" onclick="setLedgerTab('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gold text-obsidian">All</button>
+            <button id="ledger-tab-income" onclick="setLedgerTab('income')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-card text-gray-400">Income</button>
+            <button id="ledger-tab-expense" onclick="setLedgerTab('expense')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-card text-gray-400">Expenses</button>
+          </div>
+        </div>
+
+        <div id="accounts-ledger" class="space-y-2"></div>
+      </section>
+    </main>
+
+    <!-- STICKY POS CART BAR -->
+    <div id="pos-cart-bar" class="hidden fixed bottom-[72px] left-0 right-0 z-20 px-3.5 max-w-2xl mx-auto">
+      <button onclick="openCheckoutModal()" class="w-full gold-gradient text-obsidian rounded-2xl px-4 py-3.5 flex items-center justify-between shadow-xl shadow-gold/20 active:scale-[0.99] transition">
+        <div class="flex items-center gap-2.5">
+          <span id="cart-bar-count" class="bg-obsidian text-goldBright font-extrabold text-xs px-2.5 py-1 rounded-lg">0</span>
+          <span class="font-bold text-sm">Cart & Checkout</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="cart-bar-total" class="font-extrabold text-base">Rs. 0.00</span>
+          <i class="fa-solid fa-chevron-right text-xs"></i>
+        </div>
+      </button>
+    </div>
+
+    <!-- FIXED BOTTOM NAVIGATION -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-obsidian/95 backdrop-blur-md border-t border-borderDark safe-bottom">
+      <div class="max-w-2xl mx-auto grid grid-cols-5 h-16">
+        <button onclick="switchTab('pos')" id="nav-pos" class="nav-btn flex flex-col items-center justify-center gap-1 text-gold transition">
+          <i class="fa-solid fa-cash-register text-lg"></i>
+          <span class="text-[10px] font-semibold">POS</span>
+        </button>
+        <button onclick="switchTab('customers')" id="nav-customers" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-500 transition">
+          <i class="fa-solid fa-users text-lg"></i>
+          <span class="text-[10px] font-semibold">Customers</span>
+        </button>
+        <button onclick="switchTab('stock')" id="nav-stock" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-500 transition">
+          <i class="fa-solid fa-boxes-stacked text-lg"></i>
+          <span class="text-[10px] font-semibold">Stock</span>
+        </button>
+        <button onclick="switchTab('bills')" id="nav-bills" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-500 transition">
+          <i class="fa-solid fa-receipt text-lg"></i>
+          <span class="text-[10px] font-semibold">Bills</span>
+        </button>
+        <button onclick="switchTab('accounts')" id="nav-accounts" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-500 transition">
+          <i class="fa-solid fa-chart-pie text-lg"></i>
+          <span class="text-[10px] font-semibold">Reports</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== PRINT-READY A4 REPORT CONTAINER ==================== -->
+  <div id="print-report-container"></div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. CHECKOUT MODAL -->
+  <div id="modal-checkout" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-cart-shopping text-gold"></i> Checkout
+        </h3>
+        <button onclick="closeModal('modal-checkout')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 flex-1">
+        <!-- Cart Items -->
+        <div id="checkout-items" class="space-y-2"></div>
+
+        <!-- Discount & Totals -->
+        <div class="bg-obsidian border border-borderDark rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex justify-between text-xs text-gray-400">
+            <span>Subtotal</span>
+            <span id="checkout-subtotal" class="font-semibold text-white">Rs. 0.00</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs text-gray-400">Discount</label>
+            <div class="flex items-center gap-1.5">
+              <div class="flex bg-card border border-borderDark rounded-lg p-0.5">
+                <button type="button" id="disc-type-rs" onclick="setDiscountType('rs')" class="px-2 py-1 rounded text-[10px] font-bold bg-gold text-obsidian">Rs.</button>
+                <button type="button" id="disc-type-pct" onclick="setDiscountType('pct')" class="px-2 py-1 rounded text-[10px] font-bold text-gray-400">%</button>
+              </div>
+              <input id="checkout-discount" type="number" min="0" value="0" oninput="updateCheckoutTotals()"
+                class="w-24 bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-right text-xs font-bold text-goldBright focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+          <div class="border-t border-borderDark pt-2 flex justify-between items-center">
+            <span class="text-sm font-bold text-white">Net Total</span>
+            <span id="checkout-total" class="text-lg font-extrabold text-goldBright">Rs. 0.00</span>
+          </div>
+        </div>
+
+        <!-- Customer Selection -->
+        <div class="bg-obsidian border border-borderDark rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-white">Customer</label>
+            <button type="button" onclick="toggleQuickAddCustomer()" class="text-[11px] font-bold text-goldBright">
+              <i class="fa-solid fa-user-plus mr-1"></i> Quick Add New
+            </button>
+          </div>
+          <select id="checkout-customer-select" onchange="onCheckoutCustomerChange()" class="w-full bg-card border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold">
+            <option value="">Walk-in Customer</option>
+          </select>
+
+          <!-- Inline Quick Add Customer Form -->
+          <div id="checkout-quick-add" class="hidden space-y-2 pt-2 border-t border-borderDark">
+            <div class="grid grid-cols-2 gap-2">
+              <input id="qa-cust-name" type="text" placeholder="Customer Name *" class="bg-card border border-borderDark rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+              <input id="qa-cust-phone" type="tel" placeholder="Phone (077...)" class="bg-card border border-borderDark rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+            </div>
+            <button type="button" onclick="saveQuickAddCustomer()" class="w-full py-2 rounded-lg bg-gold/20 border border-gold/40 text-goldBright text-xs font-bold">Save & Select Customer</button>
+          </div>
+        </div>
+
+        <!-- Flexible Payment Modes -->
+        <div class="space-y-2.5">
+          <label class="text-xs font-bold text-white block">Payment Mode</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="pay-btn-Cash" onclick="setPaymentMode('Cash')" class="py-2.5 px-1 rounded-xl border-2 border-emeraldAcc bg-emeraldAcc/15 text-emeraldAcc font-bold text-[11px] flex flex-col items-center gap-1 transition">
+              <i class="fa-solid fa-money-bill-wave text-sm"></i> Full Cash
+            </button>
+            <button type="button" id="pay-btn-Partial" onclick="setPaymentMode('Partial')" class="py-2.5 px-1 rounded-xl border border-borderDark bg-obsidian text-gray-400 font-bold text-[11px] flex flex-col items-center gap-1 transition">
+              <i class="fa-solid fa-coins text-sm"></i> Partial Pay
+            </button>
+            <button type="button" id="pay-btn-Credit" onclick="setPaymentMode('Credit')" class="py-2.5 px-1 rounded-xl border border-borderDark bg-obsidian text-gray-400 font-bold text-[11px] flex flex-col items-center gap-1 transition">
+              <i class="fa-solid fa-hand-holding-dollar text-sm"></i> Full Credit
+            </button>
+          </div>
+
+          <!-- Dynamic Cash Received / Partial Amount Box -->
+          <div id="checkout-cash-box" class="bg-obsidian border border-borderDark rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs text-gray-400">Cash Received (Rs.)</label>
+              <input id="checkout-cash-received" type="number" min="0" oninput="updateCheckoutTotals()" placeholder="Exact"
+                class="w-32 bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-right text-sm font-bold text-emeraldAcc focus:outline-none focus:border-gold" />
+            </div>
+            <div class="flex justify-between text-xs">
+              <span class="text-gray-400">Balance / Change:</span>
+              <span id="checkout-change" class="font-bold text-white">Rs. 0.00</span>
+            </div>
+          </div>
+
+          <div id="checkout-partial-box" class="hidden bg-obsidian border border-amberAcc/40 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs text-amberAcc font-semibold">Amount Paid Now (Rs.) *</label>
+              <input id="checkout-partial-paid" type="number" min="0" oninput="updateCheckoutTotals()" placeholder="0"
+                class="w-32 bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-right text-sm font-bold text-goldBright focus:outline-none focus:border-gold" />
+            </div>
+            <div class="flex justify-between text-xs">
+              <span class="text-gray-400">Added to Customer Loan:</span>
+              <span id="checkout-partial-due" class="font-extrabold text-crimsonAcc">Rs. 0.00</span>
+            </div>
+          </div>
+
+          <div id="checkout-credit-box" class="hidden bg-crimsonAcc/10 border border-crimsonAcc/30 rounded-2xl p-3 text-xs text-crimsonAcc font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Full amount will be added to the selected customer's Loan account.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-borderDark flex gap-2.5">
+        <button onclick="clearCart()" class="px-4 py-3 rounded-xl bg-obsidian border border-borderDark text-crimsonAcc font-bold text-xs">Clear</button>
+        <button id="btn-complete-sale" onclick="completeSale()" class="flex-1 py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-sm shadow-lg active:scale-95 transition">
+          Complete Bill & Receipt
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. RECEIPT MODAL -->
+  <div id="modal-receipt" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-borderDark rounded-3xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-3.5 border-b border-borderDark flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-receipt text-gold"></i> Bill Receipt
+        </h3>
+        <div class="flex items-center gap-2">
+          <button id="btn-void-bill" onclick="confirmVoidActiveBill()" class="hidden px-2.5 py-1 rounded-lg bg-crimsonAcc/15 border border-crimsonAcc/30 text-crimsonAcc text-[11px] font-bold">
+            <i class="fa-solid fa-ban mr-1"></i> Void Bill
+          </button>
+          <button onclick="closeModal('modal-receipt')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <div class="p-4 overflow-y-auto flex-1 bg-obsidian/60">
+        <div id="receipt-capture-area" class="thermal-paper p-4 rounded-sm text-xs leading-relaxed">
+          <div class="text-center border-b border-dashed border-gray-400 pb-2 mb-2">
+            <div id="rec-shop-name" class="font-bold text-base uppercase tracking-tight">Lakmal Booshop</div>
+            <div id="rec-shop-address" class="text-[10px] text-gray-700"></div>
+            <div id="rec-shop-phone" class="text-[10px] text-gray-700"></div>
+            <div id="rec-void-banner" class="hidden mt-1 bg-red-600 text-white font-bold text-[10px] py-0.5 rounded">*** VOIDED / CANCELLED ***</div>
+          </div>
+
+          <div class="text-[11px] space-y-0.5 border-b border-dashed border-gray-400 pb-2 mb-2">
+            <div class="flex justify-between"><span>Bill No:</span><span id="rec-bill-no" class="font-bold"></span></div>
+            <div class="flex justify-between"><span>Date:</span><span id="rec-date"></span></div>
+            <div class="flex justify-between"><span>Customer:</span><span id="rec-customer"></span></div>
+            <div class="flex justify-between"><span>Status:</span><span id="rec-status" class="font-bold"></span></div>
+          </div>
+
+          <table class="w-full text-[11px] mb-2">
+            <thead>
+              <tr class="border-b border-dashed border-gray-400 text-left">
+                <th class="pb-1">Item</th>
+                <th class="pb-1 text-center">Qty</th>
+                <th class="pb-1 text-right">Amt</th>
+              </tr>
+            </thead>
+            <tbody id="rec-items"></tbody>
+          </table>
+
+          <div class="border-t border-dashed border-gray-400 pt-2 space-y-1 text-[11px]">
+            <div class="flex justify-between"><span>Subtotal:</span><span id="rec-subtotal"></span></div>
+            <div id="rec-discount-row" class="flex justify-between"><span>Discount:</span><span id="rec-discount"></span></div>
+            <div class="flex justify-between font-bold text-sm border-t border-gray-800 pt-1 mt-1">
+              <span>NET TOTAL:</span><span id="rec-total"></span>
+            </div>
+            <div class="flex justify-between text-[11px] pt-0.5"><span>Paid Amount:</span><span id="rec-paid" class="font-semibold"></span></div>
+            <div id="rec-due-row" class="flex justify-between text-[11px] font-bold text-red-700"><span>BALANCE DUE:</span><span id="rec-due"></span></div>
+          </div>
+
+          <div class="text-center border-t border-dashed border-gray-400 mt-3 pt-2 text-[10px] text-gray-700">
+            <p id="rec-footer"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3.5 border-t border-borderDark grid grid-cols-3 gap-2">
+        <button onclick="shareReceiptWhatsApp()" class="py-2.5 px-2 rounded-xl bg-emeraldAcc/15 border border-emeraldAcc/40 text-emeraldAcc font-bold text-[11px] flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+          <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp
+        </button>
+        <button onclick="downloadReceiptImage()" class="py-2.5 px-2 rounded-xl bg-gold/15 border border-gold/40 text-goldBright font-bold text-[11px] flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+          <i class="fa-solid fa-image text-base"></i> PNG Bill
+        </button>
+        <button onclick="printReceiptRawBT()" class="py-2.5 px-2 rounded-xl bg-blue-500/15 border border-blue-500/40 text-blue-400 font-bold text-[11px] flex flex-col items-center justify-center gap-1 active:scale-95 transition">
+          <i class="fa-solid fa-print text-base"></i> RawBT Print
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ADD/EDIT CUSTOMER MODAL -->
+  <div id="modal-customer-form" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="cform-title" class="text-base font-bold text-white">Add Customer</h3>
+        <button onclick="closeModal('modal-customer-form')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input type="hidden" id="cform-id" />
+      <div class="space-y-3">
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Customer Name *</label>
+          <input id="cform-name" type="text" placeholder="e.g. Nimal Perera" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Phone / WhatsApp</label>
+          <input id="cform-phone" type="tel" placeholder="0771234567" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Address</label>
+          <input id="cform-address" type="text" placeholder="Optional address" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Notes</label>
+          <input id="cform-notes" type="text" placeholder="e.g. Regular school supplier" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button id="cform-delete-btn" onclick="deleteCurrentCustomer()" class="hidden px-4 py-3 rounded-xl bg-crimsonAcc/15 border border-crimsonAcc/30 text-crimsonAcc font-bold text-xs">Delete</button>
+        <button onclick="saveCustomerForm()" class="flex-1 py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-sm">Save Customer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. CUSTOMER PROFILE & LEDGER MODAL (PARTIAL SETTLEMENTS) -->
+  <div id="modal-customer-profile" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between">
+        <div class="min-w-0">
+          <h3 id="cprof-name" class="text-base font-bold text-white truncate">Customer Name</h3>
+          <p id="cprof-meta" class="text-[11px] text-gray-400 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="editActiveCustomer()" class="w-8 h-8 rounded-lg bg-obsidian border border-borderDark text-gold text-xs flex items-center justify-center"><i class="fa-solid fa-pen"></i></button>
+          <button onclick="closeModal('modal-customer-profile')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 flex-1">
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-obsidian border border-borderDark rounded-xl p-2.5 text-center">
+            <p class="text-[10px] text-gray-400">Purchases</p>
+            <p id="cprof-purchases" class="text-xs font-bold text-white mt-0.5">Rs. 0</p>
+          </div>
+          <div class="bg-obsidian border border-borderDark rounded-xl p-2.5 text-center">
+            <p class="text-[10px] text-gray-400">Total Paid</p>
+            <p id="cprof-paid" class="text-xs font-bold text-emeraldAcc mt-0.5">Rs. 0</p>
+          </div>
+          <div class="bg-obsidian border border-gold/40 rounded-xl p-2.5 text-center">
+            <p class="text-[10px] text-gold font-semibold">Loan Balance</p>
+            <p id="cprof-balance" class="text-xs font-extrabold text-crimsonAcc mt-0.5">Rs. 0</p>
+          </div>
+        </div>
+
+        <!-- Quick WhatsApp Actions -->
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="sendCustomerLoanReminder()" class="py-2 rounded-xl bg-gold/15 border border-gold/30 text-goldBright font-bold text-xs flex items-center justify-center gap-1.5">
+            <i class="fa-brands fa-whatsapp"></i> Loan Reminder
+          </button>
+          <button id="btn-wa-last-receipt" onclick="sendLastPaymentReceiptWA()" class="py-2 rounded-xl bg-emeraldAcc/15 border border-emeraldAcc/30 text-emeraldAcc font-bold text-xs flex items-center justify-center gap-1.5">
+            <i class="fa-brands fa-whatsapp"></i> Payment Receipt
+          </button>
+        </div>
+
+        <!-- Partial / Full Settlement Form -->
+        <div id="cprof-settle-box" class="bg-obsidian border border-borderDark rounded-2xl p-3.5 space-y-2.5">
+          <h4 class="text-xs font-bold text-gold flex items-center gap-1.5">
+            <i class="fa-solid fa-hand-holding-dollar"></i> Receive Partial / Full Payment
+          </h4>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Amount (Rs.) *</label>
+              <input id="cprof-pay-amount" type="number" min="1" placeholder="Any amount" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Method</label>
+              <select id="cprof-pay-method" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold">
+                <option value="Cash">Cash</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+          </div>
+          <input id="cprof-pay-note" type="text" placeholder="Optional note (e.g. Part payment)" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+          <button onclick="recordCustomerSettlement()" class="w-full py-2.5 rounded-xl bg-emeraldAcc text-obsidian font-extrabold text-xs active:scale-95 transition">
+            Record Payment & Update Balance
+          </button>
+        </div>
+
+        <!-- Chronological Ledger -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Payment & Bill History Ledger</h4>
+          <div id="cprof-ledger" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. ADD/EDIT PRODUCT MODAL -->
+  <div id="modal-product" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="prod-modal-title" class="text-base font-bold text-white">Add New Product</h3>
+        <button onclick="closeModal('modal-product')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input type="hidden" id="prod-id" />
+      <div class="space-y-3">
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Product Name *</label>
+          <input id="prod-name" type="text" placeholder="e.g. Atlas CR Book 120pg" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Item Code / SKU</label>
+            <input id="prod-sku" type="text" placeholder="e.g. BK-120" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Category *</label>
+            <input id="prod-category" type="text" placeholder="Books, Pens..." class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Cost Price (Rs.) *</label>
+            <input id="prod-cost" type="number" min="0" step="0.01" placeholder="180" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Selling Price (Rs.) *</label>
+            <input id="prod-price" type="number" min="0" step="0.01" placeholder="230" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Stock Qty *</label>
+            <input id="prod-stock" type="number" min="0" placeholder="50" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Low Stock Alert</label>
+            <input id="prod-alert" type="number" min="0" value="5" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button id="prod-delete-btn" onclick="deleteCurrentProduct()" class="hidden px-4 py-3 rounded-xl bg-crimsonAcc/15 border border-crimsonAcc/30 text-crimsonAcc font-bold text-xs">Delete</button>
+        <button onclick="saveProduct()" class="flex-1 py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-sm">Save Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. QUICK RESTOCK MODAL -->
+  <div id="modal-restock" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-borderDark rounded-3xl w-full max-w-xs p-5 space-y-4">
+      <h3 class="text-base font-bold text-white">Quick Restock</h3>
+      <p id="restock-item-name" class="text-xs text-goldBright font-medium"></p>
+      <input type="hidden" id="restock-prod-id" />
+      <div>
+        <label class="text-[11px] text-gray-400 block mb-1">Quantity Purchased</label>
+        <input id="restock-qty" type="number" min="1" value="10" oninput="updateRestockCostPreview()" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+      </div>
+      <label class="flex items-start gap-2.5 text-xs text-gray-300 cursor-pointer bg-obsidian p-2.5 rounded-xl border border-borderDark">
+        <input id="restock-log-expense" type="checkbox" checked class="mt-0.5 accent-gold" />
+        <span>Auto-record restock cost as Expense (<b id="restock-cost-preview" class="text-goldBright">Rs. 0.00</b>)</span>
+      </label>
+      <div class="flex gap-2">
+        <button onclick="closeModal('modal-restock')" class="flex-1 py-2.5 rounded-xl bg-obsidian text-gray-400 text-xs font-bold">Cancel</button>
+        <button onclick="confirmRestock()" class="flex-1 py-2.5 rounded-xl gold-gradient text-obsidian text-xs font-extrabold">Add Stock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. ADD INCOME / EXPENSE MODAL -->
+  <div id="modal-transaction" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Add Financial Entry</h3>
+        <button onclick="closeModal('modal-transaction')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="tx-type-expense" onclick="setTxType('expense')" class="py-2.5 rounded-xl border-2 border-crimsonAcc bg-crimsonAcc/15 text-crimsonAcc font-bold text-xs">Expense</button>
+        <button type="button" id="tx-type-income" onclick="setTxType('income')" class="py-2.5 rounded-xl border border-borderDark bg-obsidian text-gray-400 font-bold text-xs">Other Income</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Title *</label>
+          <input id="tx-title" type="text" placeholder="e.g. Electricity Bill / Photocopy Income" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Category</label>
+            <select id="tx-category" class="w-full bg-obsidian border border-borderDark rounded-xl px-2.5 py-2.5 text-xs text-white focus:outline-none focus:border-gold"></select>
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Amount (Rs.) *</label>
+            <input id="tx-amount" type="number" min="1" placeholder="500" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Date</label>
+            <input id="tx-date" type="date" class="w-full bg-obsidian border border-borderDark rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Note</label>
+            <input id="tx-note" type="text" placeholder="Optional" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+      </div>
+      <button onclick="saveTransaction()" class="w-full py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-sm">Save Entry</button>
+    </div>
+  </div>
+
+  <!-- 8. SETTINGS MODAL -->
+  <div id="modal-settings" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2"><i class="fa-solid fa-gear text-gold"></i> Settings & Multi-Device Sync</h3>
+        <button onclick="closeModal('modal-settings')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4">
+
+        <!-- Theme / Appearance Switcher Card (Per-Device Preference) -->
+        <div class="bg-obsidian border border-borderDark rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-half-stroke text-gold"></i> App Appearance (Theme)
+            </h4>
+            <span id="settings-theme-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-gold/15 text-gold">Dark Mode</span>
+          </div>
+          <p class="text-[10px] text-gray-400">Choose your preferred look on this phone (saved per device).</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="theme-btn-dark" onclick="setAppTheme('dark')" class="py-2.5 px-3 rounded-xl border-2 border-gold bg-card text-white font-bold text-xs flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-moon text-gold"></i> Dark UI
+            </button>
+            <button type="button" id="theme-btn-light" onclick="setAppTheme('light')" class="py-2.5 px-3 rounded-xl border border-borderDark bg-card text-gray-400 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-sun text-amberAcc"></i> White UI
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Services Management Shortcut -->
+        <div class="bg-obsidian border border-borderDark rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <h4 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+              <i class="fa-solid fa-print text-gold"></i> Quick Services (POS)
+            </h4>
+            <p class="text-[10px] text-gray-400 mt-0.5">Edit Photocopy, Printout & Binding prices</p>
+          </div>
+          <button onclick="openManageServicesModal()" class="px-3 py-2 rounded-xl bg-gold/15 border border-gold/40 text-goldBright font-bold text-[11px] shrink-0 active:scale-95 transition">
+            Manage
+          </button>
+        </div>
+
+        <!-- Install App on Phone / APK Assets Card -->
+        <div class="bg-gradient-to-br from-obsidian to-[#1a1812] border border-gold/40 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-goldBright flex items-center gap-1.5">
+              <i class="fa-solid fa-mobile-screen-button"></i> Install App / APK Builder
+            </h4>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-gold/15 text-gold">PWA Ready</span>
+          </div>
+          <p class="text-[11px] text-gray-300 leading-relaxed">
+            Install <b>Lakmal Booshop POS</b> on your Home Screen, or download the PNG app icons required for GitHub Pages + PWABuilder APK packaging.
+          </p>
+          <button id="settings-install-btn" onclick="triggerPWAInstall()" class="w-full py-2.5 rounded-xl gold-gradient text-obsidian font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition">
+            <i class="fa-solid fa-download"></i> Install App on Phone
+          </button>
+          <button onclick="downloadPWAIcons()" class="w-full py-2 rounded-xl bg-card border border-gold/40 text-goldBright font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <i class="fa-solid fa-icons"></i> Download APK App Icons (192px & 512px PNG)
+          </button>
+          <p id="settings-install-hint" class="text-[10px] text-gray-400 text-center">
+            Android Chrome: Menu (⋮) → <b>Install app</b> • iPhone Safari: Share (□↑) → <b>Add to Home Screen</b>
+          </p>
+        </div>
+
+        <!-- Multi-Device Cloud Sync (Firebase) Card -->
+        <div class="bg-obsidian border border-borderDark rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+              <i class="fa-solid fa-cloud-arrow-up text-emeraldAcc"></i> Multi-Device Cloud Sync (Firebase)
+            </h4>
+            <span id="settings-cloud-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-gray-700/40 text-gray-300">Not Connected</span>
+          </div>
+          <p class="text-[10px] text-gray-400 leading-relaxed">
+            Pre-configured for <b>lakmalbspos</b>! All phones with the same Workspace ID sync automatically in real time.
+          </p>
+          <div>
+            <label class="text-[10px] text-gray-400 block mb-1">Shop / Workspace ID</label>
+            <input id="set-workspace-id" type="text" placeholder="lakmal_booshop_main" class="w-full bg-card border border-borderDark rounded-xl px-3 py-2 text-xs font-mono text-goldBright focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="text-[10px] text-gray-400 block mb-1">Firebase Config JSON</label>
+            <textarea id="set-firebase-json" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}' class="w-full bg-card border border-borderDark rounded-xl px-3 py-2 text-[11px] font-mono text-gray-200 focus:outline-none focus:border-gold"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="connectCloudSync()" class="py-2.5 px-2 rounded-xl bg-emeraldAcc text-obsidian font-extrabold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">
+              <i class="fa-solid fa-link"></i> Connect & Sync
+            </button>
+            <button onclick="uploadLocalToCloud()" class="py-2.5 px-2 rounded-xl bg-gold/15 border border-gold/40 text-goldBright font-bold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Upload Local Data
+            </button>
+          </div>
+          <button id="btn-disconnect-cloud" onclick="disconnectCloudSync()" class="hidden w-full py-2 rounded-xl bg-crimsonAcc/15 border border-crimsonAcc/30 text-crimsonAcc font-bold text-[11px]">
+            Disconnect Cloud (Switch to Local Only)
+          </button>
+        </div>
+
+        <!-- Shop Details -->
+        <div class="space-y-3 border-t border-borderDark pt-3">
+          <h4 class="text-xs font-bold text-gray-300 uppercase tracking-wider">Shop Details</h4>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Shop Name</label>
+            <input id="set-shop-name" type="text" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Shop Phone</label>
+            <input id="set-shop-phone" type="text" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Shop Address</label>
+            <input id="set-shop-address" type="text" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Receipt Footer Message</label>
+            <input id="set-receipt-footer" type="text" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+          </div>
+          <button onclick="saveSettings()" class="w-full py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-sm">Save Shop Settings</button>
+        </div>
+
+        <!-- Backup & Sample Data -->
+        <div class="border-t border-borderDark pt-3.5 space-y-2">
+          <button onclick="loadSampleData()" class="w-full py-2.5 rounded-xl bg-obsidian border border-gold/40 text-goldBright font-bold text-xs flex items-center justify-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Load Sample Bookshop Data
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportBackupJSON()" class="py-2.5 rounded-xl bg-obsidian border border-borderDark text-gray-200 font-bold text-xs flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-download text-emeraldAcc"></i> Export Backup
+            </button>
+            <label class="py-2.5 rounded-xl bg-obsidian border border-borderDark text-gray-200 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-upload text-goldBright"></i> Import Restore
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+          <button onclick="confirmClearAllData()" class="w-full py-2.5 rounded-xl bg-crimsonAcc/10 border border-crimsonAcc/30 text-crimsonAcc font-bold text-xs flex items-center justify-center gap-2">
+            <i class="fa-solid fa-trash-can"></i> Clear All Data
+          </button>
+        </div>
+
+        <div class="text-center pt-3 border-t border-borderDark">
+          <p class="text-xs font-bold text-gold">Lakmal Booshop POS • Developed by Charuka</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. CUSTOM QUICK SERVICE MODAL (FOR BULK PHOTOCOPIES / PRINTOUTS) -->
+  <div id="modal-custom-service" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-bolt text-gold"></i> Quick Service Entry
+        </h3>
+        <button onclick="closeModal('modal-custom-service')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Select Preset or Type Custom *</label>
+          <select id="csvc-preset" onchange="onCustomServicePresetChange()" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold mb-2"></select>
+          <input id="csvc-name" type="text" placeholder="e.g. B&W Photocopy / Colour Printout" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Unit Price (Rs.) *</label>
+            <input id="csvc-price" type="number" min="1" step="0.5" oninput="updateCustomServiceTotal()" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm font-bold text-goldBright focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Quantity / Pages *</label>
+            <input id="csvc-qty" type="number" min="1" value="1" oninput="updateCustomServiceTotal()" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+        <div class="bg-obsidian border border-borderDark rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs text-gray-400">Line Total</span>
+          <span id="csvc-total" class="text-base font-extrabold text-goldBright">Rs. 0.00</span>
+        </div>
+      </div>
+      <button onclick="addCustomServiceToCart()" class="w-full py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-sm shadow-lg active:scale-95 transition">
+        Add Service to Cart
+      </button>
+    </div>
+  </div>
+
+  <!-- 10. MANAGE QUICK SERVICES MODAL -->
+  <div id="modal-manage-services" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-gold"></i> Manage Quick Services
+        </h3>
+        <button onclick="closeModal('modal-manage-services')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 flex-1">
+        <div id="manage-services-list" class="space-y-2"></div>
+
+        <!-- Add New Quick Service -->
+        <div class="bg-obsidian border border-borderDark rounded-2xl p-3 space-y-2.5">
+          <h4 class="text-xs font-bold text-gold">Add New Quick Button</h4>
+          <input id="new-svc-name" type="text" placeholder="e.g. Scanning / ID Copy / Typesetting" class="w-full bg-card border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="new-svc-price" type="number" min="1" placeholder="Sell Price (Rs.)" class="bg-card border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+            <input id="new-svc-cost" type="number" min="0" placeholder="Est. Cost (Rs.)" class="bg-card border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+          </div>
+          <button onclick="addNewQuickService()" class="w-full py-2.5 rounded-xl bg-gold/15 border border-gold/40 text-goldBright font-bold text-xs active:scale-95 transition">
+            <i class="fa-solid fa-plus mr-1"></i> Add Quick Service Button
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRM MODAL -->
+  <div id="modal-confirm" class="modal-backdrop fixed inset-0 z-[60] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-borderDark rounded-2xl w-full max-w-xs p-5 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-full bg-crimsonAcc/15 text-crimsonAcc flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <div>
+        <h4 id="confirm-title" class="text-base font-bold text-white">Are you sure?</h4>
+        <p id="confirm-msg" class="text-xs text-gray-400 mt-1"></p>
+      </div>
+      <div class="flex gap-2.5">
+        <button onclick="closeModal('modal-confirm')" class="flex-1 py-2.5 rounded-xl bg-obsidian text-gray-300 text-xs font-bold">Cancel</button>
+        <button id="confirm-yes-btn" class="flex-1 py-2.5 rounded-xl bg-crimsonAcc text-white text-xs font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[70] hidden bg-card border border-gold/50 text-white px-4 py-2.5 rounded-full shadow-2xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emeraldAcc"></i>
+    <span id="toast-msg">Saved!</span>
+  </div>
+
+  <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+  <script>
+    // Pre-configured Firebase Cloud Sync for Lakmal Booshop (lakmalbspos)
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAcS4vBnPUEPmBnDZpCDX8TDev0e3vtE2s",
+      authDomain: "lakmalbspos.firebaseapp.com",
+      projectId: "lakmalbspos",
+      storageBucket: "lakmalbspos.firebasestorage.app",
+      messagingSenderId: "565517513665",
+      appId: "1:565517513665:web:fcdc673e7c3b7498367540",
+      measurementId: "G-F28262EF1P"
+    };
+    const DEFAULT_WORKSPACE_ID = "lakmal_booshop_main";
+
+    const LS_KEYS = {
+      products: 'lb_pos_products_v2',
+      customers: 'lb_pos_customers_v2',
+      bills: 'lb_pos_bills_v2',
+      transactions: 'lb_pos_transactions_v2',
+      settings: 'lb_pos_settings_v2',
+      fbConfig: 'lb_pos_firebase_config_v2',
+      workspaceId: 'lb_pos_workspace_id_v2',
+      theme: 'lb_pos_ui_theme_v1'
+    };
+
+    const DEFAULT_QUICK_SERVICES = [
+      { id: 'svc_pc_bw', name: 'Photocopy (B&W)', icon: 'fa-copy', price: 15, cost: 5 },
+      { id: 'svc_pc_col', name: 'Photocopy (Color)', icon: 'fa-copy', price: 50, cost: 18 },
+      { id: 'svc_pr_bw', name: 'Printout (B&W)', icon: 'fa-print', price: 25, cost: 8 },
+      { id: 'svc_pr_col', name: 'Printout (Color)', icon: 'fa-palette', price: 75, cost: 25 },
+      { id: 'svc_lam', name: 'Laminating (A4)', icon: 'fa-layer-group', price: 100, cost: 30 },
+      { id: 'svc_bind', name: 'Spiral Binding', icon: 'fa-book', price: 200, cost: 60 }
+    ];
+
+    let db = null;
+    let isCloudConnected = false;
+    let activeUnsubscribers = [];
+    let deferredInstallPrompt = null;
+    let accountsChart = null;
+
+    const EXPENSE_CATEGORIES = ['Stock Purchase', 'Shop Rent', 'Electricity/Water', 'Salary', 'Transport', 'Maintenance', 'Other'];
+    const INCOME_CATEGORIES = ['Photocopy/Printouts', 'Commissions', 'Binding/Laminating', 'Misc Income'];
+
+    const state = {
+      products: [],
+      customers: [],
+      bills: [],
+      transactions: [],
+      settings: {
+        shopName: 'Lakmal Booshop',
+        shopPhone: '077-1234567',
+        shopAddress: 'Main Street, Sri Lanka',
+        receiptFooter: 'Thank you for shopping at Lakmal Booshop!',
+        lastBillNum: 1000,
+        quickServices: [...DEFAULT_QUICK_SERVICES]
+      },
+      cart: [],
+      posCategory: 'All',
+      discountType: 'rs',
+      paymentMode: 'Cash',
+      customerFilter: 'all',
+      stockFilter: 'all',
+      billFilter: 'all',
+      accountPeriod: 'today',
+      ledgerTab: 'all',
+      chartMode: 'bar',
+      txType: 'expense',
+      activeReceiptBillId: null,
+      activeCustomerId: null
+    };
+
+    // ==================== PWA SERVICE WORKER, MANIFEST & ICON GENERATOR ====================
+    function setupPWASupport() {
+      // Register sw.js for GitHub Pages / PWABuilder Offline Support
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => console.log('Lakmal POS Service Worker active'))
+          .catch(err => console.warn('SW registration note:', err));
+      }
+
+      // Fallback inline manifest ONLY when opened as a local file:// or sandboxed preview
+      if (window.location.protocol === 'file:' || window.location.protocol === 'about:' || window.location.protocol === 'blob:') {
+        try {
+          const iconData = generateAppIconDataURL(512);
+          const manifest = {
+            name: 'Lakmal Booshop POS',
+            short_name: 'Lakmal POS',
+            start_url: window.location.href,
+            display: 'standalone',
+            background_color: '#0b0e14',
+            theme_color: '#0b0e14',
+            icons: [{ src: iconData, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          document.getElementById('pwa-manifest-link').setAttribute('href', URL.createObjectURL(blob));
+        } catch (e) {}
+      }
+    }
+
+    function generateAppIconDataURL(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Deep Obsidian Background
+      ctx.fillStyle = '#0b0e14';
+      ctx.fillRect(0, 0, size, size);
+
+      // Gold Gradient Frame
+      const pad = size * 0.06;
+      const r = size * 0.18;
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#d4af37');
+      grad.addColorStop(1, '#f5b942');
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = Math.max(4, size * 0.032);
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, r);
+      } else {
+        ctx.rect(pad, pad, size - pad * 2, size - pad * 2);
+      }
+      ctx.stroke();
+
+      // Gold "LB" Monogram
+      ctx.fillStyle = grad;
+      ctx.font = `900 ${Math.round(size * 0.42)}px Inter, Arial, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('LB', size / 2, size * 0.46);
+
+      // Crisp Subtitle
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = `700 ${Math.round(size * 0.095)}px Inter, Arial, sans-serif`;
+      ctx.fillText('BOOSHOP POS', size / 2, size * 0.77);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    window.downloadPWAIcons = () => {
+      [192, 512].forEach((sz, idx) => {
+        setTimeout(() => {
+          const link = document.createElement('a');
+          link.href = generateAppIconDataURL(sz);
+          link.download = `icon-${sz}.png`;
+          link.click();
+        }, idx * 400);
+      });
+      showToast('Downloading icon-192.png & icon-512.png for GitHub!');
+    };
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const hdrBtn = document.getElementById('header-install-btn');
+      if (hdrBtn) {
+        hdrBtn.classList.remove('hidden');
+        hdrBtn.classList.add('inline-flex');
+      }
+    });
+
+    window.triggerPWAInstall = async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          showToast('Installing Lakmal Booshop POS...');
+          document.getElementById('header-install-btn').classList.add('hidden');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        showToast('Open Browser Menu (⋮ or Share) → Tap "Install App" / "Add to Home Screen"', 'success');
+      }
+    };
+
+    // ==================== HELPERS ====================
+    const fmtRs = (num) => `Rs. ${Number(num || 0).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const fmtDate = (ts) => {
+      const d = new Date(ts || Date.now());
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' +
+             d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    };
+    const fmtShortDate = (ts) => new Date(ts || Date.now()).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const todayISO = () => new Date().toISOString().split('T')[0];
+
+    function formatPhoneForWA(phone) {
+      let clean = (phone || '').replace(/\D/g, '');
+      if (clean.startsWith('0')) clean = '94' + clean.slice(1);
+      return clean;
+    }
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      document.getElementById('toast-msg').textContent = msg;
+      icon.className = type === 'error'
+        ? 'fa-solid fa-circle-exclamation text-crimsonAcc'
+        : 'fa-solid fa-circle-check text-emeraldAcc';
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    // ==================== DARK & WHITE UI THEME MANAGEMENT ====================
+    function getCurrentTheme() {
+      return localStorage.getItem(LS_KEYS.theme) === 'light' ? 'light' : 'dark';
+    }
+
+    function applyTheme(theme) {
+      const isLight = theme === 'light';
+      const root = document.documentElement;
+      root.classList.toggle('light', isLight);
+      root.classList.toggle('dark', !isLight);
+
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f4f6f9' : '#0b0e14');
+
+      const badge = document.getElementById('settings-theme-badge');
+      const btnDark = document.getElementById('theme-btn-dark');
+      const btnLight = document.getElementById('theme-btn-light');
+      if (badge) badge.textContent = isLight ? 'White UI' : 'Dark UI';
+      if (btnDark && btnLight) {
+        btnDark.className = !isLight
+          ? 'py-2.5 px-3 rounded-xl border-2 border-gold bg-card text-white font-bold text-xs flex items-center justify-center gap-1.5 transition'
+          : 'py-2.5 px-3 rounded-xl border border-borderDark bg-card text-gray-400 font-bold text-xs flex items-center justify-center gap-1.5 transition';
+        btnLight.className = isLight
+          ? 'py-2.5 px-3 rounded-xl border-2 border-gold bg-card text-white font-bold text-xs flex items-center justify-center gap-1.5 transition'
+          : 'py-2.5 px-3 rounded-xl border border-borderDark bg-card text-gray-400 font-bold text-xs flex items-center justify-center gap-1.5 transition';
+      }
+    }
+
+    window.setAppTheme = (theme) => {
+      localStorage.setItem(LS_KEYS.theme, theme === 'light' ? 'light' : 'dark');
+      applyTheme(theme);
+      renderAccounts();
+      showToast(theme === 'light' ? 'Switched to White (Light) UI' : 'Switched to Dark UI');
+    };
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    let confirmCallback = null;
+    function showConfirm(title, msg, onYes) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      confirmCallback = onYes;
+      openModal('modal-confirm');
+    }
+    document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+      closeModal('modal-confirm');
+      if (confirmCallback) confirmCallback();
+    });
+
+    // ==================== LOCAL STORAGE PERSISTENCE ====================
+    function loadLocalState() {
+      try {
+        state.products = JSON.parse(localStorage.getItem(LS_KEYS.products) || '[]');
+        state.customers = JSON.parse(localStorage.getItem(LS_KEYS.customers) || '[]');
+        state.bills = JSON.parse(localStorage.getItem(LS_KEYS.bills) || '[]');
+        state.transactions = JSON.parse(localStorage.getItem(LS_KEYS.transactions) || '[]');
+        const savedSettings = JSON.parse(localStorage.getItem(LS_KEYS.settings) || 'null');
+        if (savedSettings) state.settings = { ...state.settings, ...savedSettings };
+        document.getElementById('header-shop-name').textContent = state.settings.shopName || 'Lakmal Booshop';
+      } catch (e) {
+        console.error('Local load error:', e);
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(LS_KEYS.products, JSON.stringify(state.products));
+        localStorage.setItem(LS_KEYS.customers, JSON.stringify(state.customers));
+        localStorage.setItem(LS_KEYS.bills, JSON.stringify(state.bills));
+        localStorage.setItem(LS_KEYS.transactions, JSON.stringify(state.transactions));
+        localStorage.setItem(LS_KEYS.settings, JSON.stringify(state.settings));
+      } catch (e) {
+        console.error('Local save error:', e);
+      }
+    }
+
+    // ==================== SYNC STATUS PILL ====================
+    function updateSyncBadge() {
+      const emoji = document.getElementById('sync-emoji');
+      const text = document.getElementById('sync-text');
+      const badge = document.getElementById('settings-cloud-badge');
+      const discBtn = document.getElementById('btn-disconnect-cloud');
+
+      if (!isCloudConnected) {
+        emoji.textContent = '⚪';
+        text.textContent = 'Local Only';
+        if (badge) {
+          badge.textContent = 'Local Only';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-gray-700/40 text-gray-300';
+        }
+        if (discBtn) discBtn.classList.add('hidden');
+        return;
+      }
+
+      if (discBtn) discBtn.classList.remove('hidden');
+      if (navigator.onLine) {
+        emoji.textContent = '🟢';
+        text.textContent = 'Cloud Synced';
+        if (badge) {
+          badge.textContent = '🟢 Live Synced';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emeraldAcc/20 text-emeraldAcc';
+        }
+      } else {
+        emoji.textContent = '🟡';
+        text.textContent = 'Offline (Saved Locally)';
+        if (badge) {
+          badge.textContent = '🟡 Offline Queue';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amberAcc/20 text-amberAcc';
+        }
+      }
+    }
+    window.addEventListener('online', updateSyncBadge);
+    window.addEventListener('offline', updateSyncBadge);
+
+    // ==================== MULTI-DEVICE FIREBASE REAL-TIME SYNC ====================
+    function getWorkspaceId() {
+      return (localStorage.getItem(LS_KEYS.workspaceId) || DEFAULT_WORKSPACE_ID).trim() || DEFAULT_WORKSPACE_ID;
+    }
+
+    function getWorkspaceRef() {
+      return db.collection('workspaces').doc(getWorkspaceId());
+    }
+
+    function clearCloudListeners() {
+      activeUnsubscribers.forEach(unsub => { try { unsub(); } catch (e) {} });
+      activeUnsubscribers = [];
+    }
+
+    async function initCloudSync(configObj) {
+      if (!configObj || !configObj.projectId) {
+        isCloudConnected = false;
+        updateSyncBadge();
+        return false;
+      }
+      try {
+        clearCloudListeners();
+        if (!firebase.apps.length) {
+          firebase.initializeApp(configObj);
+        } else {
+          const existing = firebase.app();
+          if (existing.options.projectId !== configObj.projectId) {
+            await existing.delete();
+            firebase.initializeApp(configObj);
+          }
+        }
+        db = firebase.firestore();
+        try {
+          await db.enablePersistence({ synchronizeTabs: true });
+        } catch (err) {
+          console.warn('Firestore persistence note:', err.code);
+        }
+
+        const ws = getWorkspaceRef();
+
+        // Real-time listener: Products
+        activeUnsubscribers.push(ws.collection('products').onSnapshot(snap => {
+          state.products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          saveLocalState();
+          renderPOS();
+          renderStock();
+        }, err => console.error('Products sync err:', err)));
+
+        // Real-time listener: Customers
+        activeUnsubscribers.push(ws.collection('customers').onSnapshot(snap => {
+          state.customers = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.balance || 0) - (a.balance || 0));
+          saveLocalState();
+          renderCustomers();
+          if (state.activeCustomerId && !document.getElementById('modal-customer-profile').classList.contains('hidden')) {
+            renderCustomerProfile(state.activeCustomerId);
+          }
+        }, err => console.error('Customers sync err:', err)));
+
+        // Real-time listener: Bills
+        activeUnsubscribers.push(ws.collection('bills').onSnapshot(snap => {
+          state.bills = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          saveLocalState();
+          renderBills();
+          renderAccounts();
+        }, err => console.error('Bills sync err:', err)));
+
+        // Real-time listener: Transactions (Expenses, Sales & Settlements Ledger)
+        activeUnsubscribers.push(ws.collection('transactions').onSnapshot(snap => {
+          state.transactions = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          saveLocalState();
+          renderAccounts();
+        }, err => console.error('Transactions sync err:', err)));
+
+        // Real-time listener: Shop Settings
+        activeUnsubscribers.push(ws.collection('shopSettings').doc('config').onSnapshot(doc => {
+          if (doc.exists) {
+            state.settings = { ...state.settings, ...doc.data() };
+            saveLocalState();
+            document.getElementById('header-shop-name').textContent = state.settings.shopName || 'Lakmal Booshop';
+            renderQuickServices();
+          }
+        }, err => console.error('Settings sync err:', err)));
+
+        isCloudConnected = true;
+        updateSyncBadge();
+        return true;
+      } catch (err) {
+        console.error('Firebase connection failed:', err);
+        isCloudConnected = false;
+        updateSyncBadge();
+        showToast('Firebase connection error: ' + err.message, 'error');
+        return false;
+      }
+    }
+
+    async function connectCloudSync() {
+      const rawJson = document.getElementById('set-firebase-json').value.trim();
+      const wsId = document.getElementById('set-workspace-id').value.trim() || DEFAULT_WORKSPACE_ID;
+      if (!rawJson) {
+        showToast('Paste your Firebase Config JSON first!', 'error');
+        return;
+      }
+      try {
+        const cleaned = rawJson
+          .replace(/\/\/.*$/gm, '')
+          .replace(/const\s+\w+\s*=\s*/, '')
+          .replace(/;\s*$/, '')
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"');
+        const cfg = JSON.parse(cleaned);
+        if (!cfg.apiKey || !cfg.projectId) {
+          throw new Error('Missing apiKey or projectId');
+        }
+        localStorage.setItem(LS_KEYS.fbConfig, JSON.stringify(cfg));
+        localStorage.setItem(LS_KEYS.workspaceId, wsId);
+        const ok = await initCloudSync(cfg);
+        if (ok) {
+          showToast(`Connected to Cloud (${wsId})! Live sync active.`);
+        }
+      } catch (err) {
+        showToast('Invalid Firebase Config JSON format!', 'error');
+      }
+    }
+
+    async function uploadLocalToCloud() {
+      if (!isCloudConnected || !db) {
+        showToast('Connect to Firebase Cloud first!', 'error');
+        return;
+      }
+      try {
+        showToast('Uploading local data to Cloud...');
+        const ws = getWorkspaceRef();
+        await ws.collection('shopSettings').doc('config').set(state.settings, { merge: true });
+        for (const p of state.products) {
+          await ws.collection('products').doc(p.id).set(p, { merge: true });
+        }
+        for (const c of state.customers) {
+          await ws.collection('customers').doc(c.id).set(c, { merge: true });
+        }
+        for (const b of state.bills) {
+          await ws.collection('bills').doc(b.id).set(b, { merge: true });
+        }
+        for (const t of state.transactions) {
+          await ws.collection('transactions').doc(t.id).set(t, { merge: true });
+        }
+        showToast('All local data synced to Cloud!');
+      } catch (err) {
+        console.error(err);
+        showToast('Cloud upload failed: ' + err.message, 'error');
+      }
+    }
+
+    function disconnectCloudSync() {
+      showConfirm('Disconnect Cloud Sync?', 'This phone will switch to Local Only mode. Cloud data remains safe.', () => {
+        clearCloudListeners();
+        localStorage.setItem(LS_KEYS.fbConfig, 'DISABLED');
+        isCloudConnected = false;
+        updateSyncBadge();
+        showToast('Disconnected from Cloud');
+      });
+    }
+
+    // Unified Data Layer (Updates Local State Immediately + Syncs to Firestore Offline/Online Queue)
+    async function dbSave(colName, data, customId = null) {
+      const id = customId || ('id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+
+      if (colName === 'settings') {
+        state.settings = { ...state.settings, ...data };
+        document.getElementById('header-shop-name').textContent = state.settings.shopName || 'Lakmal Booshop';
+        saveLocalState();
+        if (isCloudConnected && db) {
+          getWorkspaceRef().collection('shopSettings').doc('config').set(state.settings, { merge: true }).catch(console.error);
+        }
+        return 'config';
+      }
+
+      const arr = state[colName];
+      const idx = arr.findIndex(x => x.id === id);
+      const record = idx >= 0 ? { ...arr[idx], ...data, id } : { ...data, id };
+      if (idx >= 0) arr[idx] = record;
+      else arr.unshift(record);
+
+      saveLocalState();
+      renderAll();
+
+      if (isCloudConnected && db) {
+        getWorkspaceRef().collection(colName).doc(id).set(record, { merge: true }).catch(console.error);
+      }
+      return id;
+    }
+
+    async function dbDelete(colName, docId) {
+      state[colName] = state[colName].filter(x => x.id !== docId);
+      saveLocalState();
+      renderAll();
+
+      if (isCloudConnected && db) {
+        getWorkspaceRef().collection(colName).doc(docId).delete().catch(console.error);
+      }
+    }
+
+    // ==================== NAVIGATION ====================
+    let activeTab = 'pos';
+
+    window.switchTab = (tabName) => {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-gold');
+        btn.classList.add('text-gray-500');
+      });
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      if (activeNav) {
+        activeNav.classList.remove('text-gray-500');
+        activeNav.classList.add('text-gold');
+      }
+
+      updateCartUI();
+      if (tabName === 'pos') renderPOS();
+      else if (tabName === 'customers') renderCustomers();
+      else if (tabName === 'stock') renderStock();
+      else if (tabName === 'bills') renderBills();
+      else if (tabName === 'accounts') renderAccounts();
+    };
+
+    function renderAll() {
+      renderPOS();
+      renderCustomers();
+      renderStock();
+      renderBills();
+      renderAccounts();
+      updateCartUI();
+    }
+
+    // ==================== QUICK SERVICES (PHOTOCOPY, PRINTOUT, ETC.) ====================
+    function getQuickServices() {
+      if (Array.isArray(state.settings.quickServices) && state.settings.quickServices.length > 0) {
+        return state.settings.quickServices;
+      }
+      return DEFAULT_QUICK_SERVICES;
+    }
+
+    function renderQuickServices() {
+      const container = document.getElementById('pos-quick-services');
+      if (!container) return;
+      const services = getQuickServices();
+      container.innerHTML = services.map(svc => {
+        const inCart = state.cart.find(c => c.id === svc.id);
+        return `
+          <button type="button" onclick="addServiceToCart('${svc.id}')" class="relative shrink-0 bg-card border ${inCart ? 'border-gold' : 'border-borderDark'} hover:bg-cardHover rounded-xl px-3 py-2 flex items-center gap-2 active:scale-95 transition text-left">
+            <div class="w-7 h-7 rounded-lg bg-gold/15 text-goldBright flex items-center justify-center text-xs shrink-0">
+              <i class="fa-solid ${svc.icon || 'fa-bolt'}"></i>
+            </div>
+            <div>
+              <p class="text-[11px] font-bold text-white leading-tight whitespace-nowrap">${svc.name}</p>
+              <p class="text-[10px] font-extrabold text-goldBright">Rs. ${Number(svc.price || 0)}</p>
+            </div>
+            ${inCart ? `<span class="ml-1 px-1.5 py-0.5 rounded-md gold-gradient text-obsidian font-extrabold text-[10px]">${inCart.qty}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.addServiceToCart = (svcId) => {
+      const svc = getQuickServices().find(s => s.id === svcId);
+      if (!svc) return;
+      const existing = state.cart.find(c => c.id === svc.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          id: svc.id,
+          name: svc.name,
+          sku: 'SVC',
+          isService: true,
+          costPrice: Number(svc.cost || 0),
+          sellingPrice: Number(svc.price || 0),
+          qty: 1
+        });
+      }
+      updateCartUI();
+      renderQuickServices();
+    };
+
+    window.openCustomServiceModal = () => {
+      const services = getQuickServices();
+      const sel = document.getElementById('csvc-preset');
+      sel.innerHTML = `<option value="">-- Custom Service --</option>` +
+        services.map(s => `<option value="${s.id}">${s.name} (Rs. ${s.price})</option>`).join('');
+      if (services.length > 0) {
+        sel.value = services[0].id;
+        onCustomServicePresetChange();
+      } else {
+        document.getElementById('csvc-name').value = '';
+        document.getElementById('csvc-price').value = '';
+        document.getElementById('csvc-qty').value = 1;
+        updateCustomServiceTotal();
+      }
+      openModal('modal-custom-service');
+    };
+
+    window.onCustomServicePresetChange = () => {
+      const id = document.getElementById('csvc-preset').value;
+      const svc = getQuickServices().find(s => s.id === id);
+      if (svc) {
+        document.getElementById('csvc-name').value = svc.name;
+        document.getElementById('csvc-price').value = svc.price;
+      } else {
+        document.getElementById('csvc-name').value = '';
+        document.getElementById('csvc-price').value = '';
+      }
+      document.getElementById('csvc-qty').value = 1;
+      updateCustomServiceTotal();
+    };
+
+    window.updateCustomServiceTotal = () => {
+      const price = Math.max(0, Number(document.getElementById('csvc-price').value || 0));
+      const qty = Math.max(1, Number(document.getElementById('csvc-qty').value || 1));
+      document.getElementById('csvc-total').textContent = fmtRs(price * qty);
+    };
+
+    window.addCustomServiceToCart = () => {
+      const presetId = document.getElementById('csvc-preset').value;
+      const preset = getQuickServices().find(s => s.id === presetId);
+      const name = document.getElementById('csvc-name').value.trim();
+      const price = Number(document.getElementById('csvc-price').value || 0);
+      const qty = Math.max(1, parseInt(document.getElementById('csvc-qty').value || '1', 10));
+      if (!name || price <= 0) {
+        showToast('Enter service name and valid price', 'error');
+        return;
+      }
+      const samePreset = preset && preset.name === name && Number(preset.price) === price;
+      const itemId = samePreset ? preset.id : ('svc_custom_' + Date.now());
+      const existing = state.cart.find(c => c.id === itemId);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        state.cart.push({
+          id: itemId,
+          name,
+          sku: 'SVC',
+          isService: true,
+          costPrice: samePreset ? Number(preset.cost || 0) : 0,
+          sellingPrice: price,
+          qty
+        });
+      }
+      updateCartUI();
+      renderQuickServices();
+      closeModal('modal-custom-service');
+      showToast(`Added ${qty}x ${name} to cart!`);
+    };
+
+    window.openManageServicesModal = () => {
+      closeModal('modal-settings');
+      renderManageServicesList();
+      openModal('modal-manage-services');
+    };
+
+    function renderManageServicesList() {
+      const listEl = document.getElementById('manage-services-list');
+      if (!listEl) return;
+      const services = getQuickServices();
+      listEl.innerHTML = services.map((svc, idx) => `
+        <div class="bg-obsidian border border-borderDark rounded-xl p-2.5 flex items-center gap-2">
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-white truncate">${svc.name}</p>
+            <p class="text-[10px] text-gray-400">Est. Cost: Rs. ${Number(svc.cost || 0)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[10px] text-gray-400">Rs.</span>
+            <input type="number" min="1" value="${svc.price}" onchange="updateQuickServicePrice(${idx}, this.value)"
+              class="w-16 bg-card border border-borderDark rounded-lg px-2 py-1 text-xs font-bold text-goldBright text-right focus:outline-none focus:border-gold" />
+            <button onclick="deleteQuickService(${idx})" class="w-7 h-7 rounded-lg bg-crimsonAcc/15 text-crimsonAcc text-xs flex items-center justify-center">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.updateQuickServicePrice = async (idx, newVal) => {
+      const price = Math.max(1, Number(newVal || 0));
+      const updated = getQuickServices().map((s, i) => i === idx ? { ...s, price } : s);
+      await dbSave('settings', { quickServices: updated }, 'shop_config');
+      renderQuickServices();
+      showToast('Service price updated!');
+    };
+
+    window.addNewQuickService = async () => {
+      const name = document.getElementById('new-svc-name').value.trim();
+      const price = Number(document.getElementById('new-svc-price').value || 0);
+      const cost = Math.max(0, Number(document.getElementById('new-svc-cost').value || 0));
+      if (!name || price <= 0) {
+        showToast('Enter service name and selling price', 'error');
+        return;
+      }
+      const updated = [
+        ...getQuickServices(),
+        { id: 'svc_' + Date.now(), name, icon: 'fa-bolt', price, cost }
+      ];
+      await dbSave('settings', { quickServices: updated }, 'shop_config');
+      document.getElementById('new-svc-name').value = '';
+      document.getElementById('new-svc-price').value = '';
+      document.getElementById('new-svc-cost').value = '';
+      renderManageServicesList();
+      renderQuickServices();
+      showToast(`"${name}" quick button added!`);
+    };
+
+    window.deleteQuickService = async (idx) => {
+      const updated = getQuickServices().filter((_, i) => i !== idx);
+      await dbSave('settings', { quickServices: updated }, 'shop_config');
+      renderManageServicesList();
+      renderQuickServices();
+      showToast('Quick service removed');
+    };
+
+    // ==================== TAB 1: POS & CART ====================
+    window.setPosCategory = (cat) => {
+      state.posCategory = cat;
+      renderPOS();
+    };
+
+    window.renderPOS = () => {
+      renderQuickServices();
+      const catContainer = document.getElementById('pos-categories');
+      const gridContainer = document.getElementById('pos-product-grid');
+      const emptyEl = document.getElementById('pos-empty');
+      if (!catContainer || !gridContainer || !emptyEl) return;
+
+      const categories = ['All', ...new Set(state.products.map(p => p.category || 'General'))];
+      if (!categories.includes(state.posCategory)) state.posCategory = 'All';
+
+      catContainer.innerHTML = categories.map(cat => {
+        const isActive = state.posCategory === cat;
+        return `<button onclick="setPosCategory('${cat.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${isActive ? 'bg-gold text-obsidian' : 'bg-card border border-borderDark text-gray-300'}">${cat}</button>`;
+      }).join('');
+
+      const query = (document.getElementById('pos-search').value || '').toLowerCase().trim();
+      const filtered = state.products.filter(p => {
+        const matchCat = state.posCategory === 'All' || (p.category || 'General') === state.posCategory;
+        const matchQuery = !query || (p.name || '').toLowerCase().includes(query) || (p.sku || '').toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        gridContainer.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      gridContainer.innerHTML = filtered.map(p => {
+        const stock = Number(p.stock || 0);
+        const lowAlert = Number(p.lowStockAlert || 5);
+        const inCart = state.cart.find(c => c.id === p.id);
+        const outOfStock = stock <= 0;
+
+        return `
+          <div onclick="addToCart('${p.id}')" class="relative bg-card border ${inCart ? 'border-gold' : 'border-borderDark'} rounded-2xl p-3 flex flex-col justify-between gap-2 active:scale-[0.98] transition cursor-pointer ${outOfStock ? 'opacity-60' : ''}">
+            ${inCart ? `<span class="absolute -top-2 -right-2 w-6 h-6 rounded-full gold-gradient text-obsidian font-extrabold text-xs flex items-center justify-center shadow-md">${inCart.qty}</span>` : ''}
+            <div>
+              <div class="flex items-center justify-between gap-1 text-[10px] text-gray-400">
+                <span class="truncate">${p.category || 'General'}</span>
+                ${p.sku ? `<span class="font-mono text-gray-500">${p.sku}</span>` : ''}
+              </div>
+              <h4 class="text-xs font-bold text-white mt-1 line-clamp-2 leading-snug">${p.name}</h4>
+            </div>
+            <div class="pt-1 border-t border-borderDark/70 flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold text-goldBright">${fmtRs(p.sellingPrice)}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${outOfStock ? 'bg-crimsonAcc/20 text-crimsonAcc' : stock <= lowAlert ? 'bg-amberAcc/20 text-amberAcc' : 'bg-emeraldAcc/15 text-emeraldAcc'}">
+                ${outOfStock ? 'Out' : stock + ' left'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.addToCart = (prodId) => {
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod) return;
+      const available = Number(prod.stock || 0);
+      if (available <= 0) {
+        showToast('Item is out of stock!', 'error');
+        return;
+      }
+      const existing = state.cart.find(c => c.id === prodId);
+      if (existing) {
+        if (existing.qty >= available) {
+          showToast(`Only ${available} in stock!`, 'error');
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        state.cart.push({
+          id: prod.id,
+          name: prod.name,
+          sku: prod.sku || '',
+          costPrice: Number(prod.costPrice || 0),
+          sellingPrice: Number(prod.sellingPrice || 0),
+          qty: 1
+        });
+      }
+      updateCartUI();
+      renderPOS();
+    };
+
+    window.changeCartQty = (prodId, delta) => {
+      const idx = state.cart.findIndex(c => c.id === prodId);
+      if (idx < 0) return;
+      const prod = state.products.find(p => p.id === prodId);
+      const maxStock = prod ? Number(prod.stock || 0) : 9999;
+      const nextQty = state.cart[idx].qty + delta;
+
+      if (nextQty <= 0) {
+        state.cart.splice(idx, 1);
+      } else if (nextQty > maxStock) {
+        showToast(`Only ${maxStock} available in stock!`, 'error');
+        return;
+      } else {
+        state.cart[idx].qty = nextQty;
+      }
+
+      updateCartUI();
+      renderCheckoutItems();
+      updateCheckoutTotals();
+      renderPOS();
+      if (state.cart.length === 0) closeModal('modal-checkout');
+    };
+
+    window.setCartQtyDirect = (prodId, val) => {
+      const idx = state.cart.findIndex(c => c.id === prodId);
+      if (idx < 0) return;
+      const qty = parseInt(val || '0', 10);
+      if (qty <= 0) {
+        state.cart.splice(idx, 1);
+      } else {
+        const prod = state.products.find(p => p.id === prodId);
+        const maxStock = prod ? Number(prod.stock || 0) : 99999;
+        if (qty > maxStock) {
+          showToast(`Only ${maxStock} available in stock!`, 'error');
+          state.cart[idx].qty = maxStock;
+        } else {
+          state.cart[idx].qty = qty;
+        }
+      }
+      updateCartUI();
+      renderCheckoutItems();
+      updateCheckoutTotals();
+      renderPOS();
+      if (state.cart.length === 0) closeModal('modal-checkout');
+    };
+
+    function updateCartUI() {
+      const bar = document.getElementById('pos-cart-bar');
+      if (!bar) return;
+      const totalItems = state.cart.reduce((s, i) => s + i.qty, 0);
+      const totalAmt = state.cart.reduce((s, i) => s + (i.sellingPrice * i.qty), 0);
+
+      document.getElementById('cart-bar-count').textContent = totalItems;
+      document.getElementById('cart-bar-total').textContent = fmtRs(totalAmt);
+
+      if (totalItems > 0 && activeTab === 'pos') {
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    window.clearCart = () => {
+      state.cart = [];
+      updateCartUI();
+      renderPOS();
+      closeModal('modal-checkout');
+    };
+
+    function populateCheckoutCustomerSelect(selectedId = '') {
+      const sel = document.getElementById('checkout-customer-select');
+      sel.innerHTML = `<option value="">Walk-in Customer</option>` + state.customers.map(c => {
+        const bal = Number(c.balance || 0);
+        return `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${c.name}${c.phone ? ' (' + c.phone + ')' : ''}${bal > 0 ? ' — Due: ' + fmtRs(bal) : ''}</option>`;
+      }).join('');
+    }
+
+    window.openCheckoutModal = () => {
+      if (state.cart.length === 0) return;
+      populateCheckoutCustomerSelect('');
+      document.getElementById('checkout-quick-add').classList.add('hidden');
+      document.getElementById('checkout-discount').value = 0;
+      document.getElementById('checkout-cash-received').value = '';
+      document.getElementById('checkout-partial-paid').value = '';
+      setDiscountType('rs');
+      setPaymentMode('Cash');
+      renderCheckoutItems();
+      updateCheckoutTotals();
+      openModal('modal-checkout');
+    };
+
+    function renderCheckoutItems() {
+      const container = document.getElementById('checkout-items');
+      if (!container) return;
+      container.innerHTML = state.cart.map(item => `
+        <div class="bg-obsidian border border-borderDark rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-white truncate">${item.name}</p>
+            <p class="text-[11px] text-gray-400">${fmtRs(item.sellingPrice)} each</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-card border border-borderDark text-white font-bold text-xs flex items-center justify-center">-</button>
+            <input type="number" min="1" value="${item.qty}" onchange="setCartQtyDirect('${item.id}', this.value)"
+              class="w-11 bg-card border border-borderDark rounded-lg py-1 text-center text-xs font-extrabold text-white focus:outline-none focus:border-gold" />
+            <button type="button" onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-card border border-borderDark text-gold font-bold text-xs flex items-center justify-center">+</button>
+          </div>
+          <div class="text-right w-20 shrink-0">
+            <p class="text-xs font-extrabold text-goldBright">${fmtRs(item.sellingPrice * item.qty)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.toggleQuickAddCustomer = () => {
+      const box = document.getElementById('checkout-quick-add');
+      box.classList.toggle('hidden');
+      document.getElementById('qa-cust-name').value = '';
+      document.getElementById('qa-cust-phone').value = '';
+    };
+
+    window.saveQuickAddCustomer = async () => {
+      const name = document.getElementById('qa-cust-name').value.trim();
+      const phone = document.getElementById('qa-cust-phone').value.trim();
+      if (!name) {
+        showToast('Enter customer name', 'error');
+        return;
+      }
+      const newId = await dbSave('customers', {
+        name,
+        phone,
+        address: '',
+        notes: '',
+        balance: 0,
+        totalPurchases: 0,
+        totalPaid: 0,
+        ledger: [],
+        updatedAt: Date.now()
+      });
+      populateCheckoutCustomerSelect(newId);
+      document.getElementById('checkout-quick-add').classList.add('hidden');
+      showToast(`Customer "${name}" added & selected!`);
+    };
+
+    window.onCheckoutCustomerChange = () => {
+      updateCheckoutTotals();
+    };
+
+    window.setDiscountType = (type) => {
+      state.discountType = type;
+      document.getElementById('disc-type-rs').className = type === 'rs' ? 'px-2 py-1 rounded text-[10px] font-bold bg-gold text-obsidian' : 'px-2 py-1 rounded text-[10px] font-bold text-gray-400';
+      document.getElementById('disc-type-pct').className = type === 'pct' ? 'px-2 py-1 rounded text-[10px] font-bold bg-gold text-obsidian' : 'px-2 py-1 rounded text-[10px] font-bold text-gray-400';
+      updateCheckoutTotals();
+    };
+
+    window.setPaymentMode = (mode) => {
+      state.paymentMode = mode;
+      ['Cash', 'Partial', 'Credit'].forEach(m => {
+        const btn = document.getElementById(`pay-btn-${m}`);
+        if (m === mode) {
+          const color = m === 'Cash' ? 'border-emeraldAcc bg-emeraldAcc/15 text-emeraldAcc'
+            : m === 'Partial' ? 'border-amberAcc bg-amberAcc/15 text-amberAcc'
+            : 'border-crimsonAcc bg-crimsonAcc/15 text-crimsonAcc';
+          btn.className = `py-2.5 px-1 rounded-xl border-2 ${color} font-bold text-[11px] flex flex-col items-center gap-1 transition`;
+        } else {
+          btn.className = 'py-2.5 px-1 rounded-xl border border-borderDark bg-obsidian text-gray-400 font-bold text-[11px] flex flex-col items-center gap-1 transition';
+        }
+      });
+      document.getElementById('checkout-cash-box').classList.toggle('hidden', mode !== 'Cash');
+      document.getElementById('checkout-partial-box').classList.toggle('hidden', mode !== 'Partial');
+      document.getElementById('checkout-credit-box').classList.toggle('hidden', mode !== 'Credit');
+      updateCheckoutTotals();
+    };
+
+    function calcCheckoutNumbers() {
+      const subtotal = state.cart.reduce((s, i) => s + (i.sellingPrice * i.qty), 0);
+      const rawDisc = Math.max(0, Number(document.getElementById('checkout-discount').value || 0));
+      const discount = state.discountType === 'pct' ? Math.min(subtotal, (subtotal * rawDisc) / 100) : Math.min(subtotal, rawDisc);
+      const total = Math.max(0, subtotal - discount);
+      return { subtotal, discount, total };
+    }
+
+    window.updateCheckoutTotals = () => {
+      const { subtotal, total } = calcCheckoutNumbers();
+      document.getElementById('checkout-subtotal').textContent = fmtRs(subtotal);
+      document.getElementById('checkout-total').textContent = fmtRs(total);
+
+      if (state.paymentMode === 'Cash') {
+        const rec = Number(document.getElementById('checkout-cash-received').value || 0);
+        const change = rec > 0 ? Math.max(0, rec - total) : 0;
+        document.getElementById('checkout-change').textContent = fmtRs(change);
+      } else if (state.paymentMode === 'Partial') {
+        const paidNow = Math.max(0, Number(document.getElementById('checkout-partial-paid').value || 0));
+        const due = Math.max(0, total - paidNow);
+        document.getElementById('checkout-partial-due').textContent = fmtRs(due);
+      }
+    };
+
+    window.completeSale = async () => {
+      if (state.cart.length === 0) return;
+      const { subtotal, discount, total } = calcCheckoutNumbers();
+      const totalCost = state.cart.reduce((s, i) => s + (i.costPrice * i.qty), 0);
+      const custId = document.getElementById('checkout-customer-select').value;
+      const custObj = custId ? state.customers.find(c => c.id === custId) : null;
+
+      if ((state.paymentMode === 'Partial' || state.paymentMode === 'Credit') && !custObj) {
+        showToast('Please select or add a Customer for Partial/Credit sales!', 'error');
+        return;
+      }
+
+      let paidAmount = total;
+      let dueAmount = 0;
+      let status = 'Paid';
+
+      if (state.paymentMode === 'Partial') {
+        paidAmount = Math.max(0, Number(document.getElementById('checkout-partial-paid').value || 0));
+        if (paidAmount <= 0 || paidAmount >= total) {
+          showToast('Enter a partial amount greater than 0 and less than Net Total', 'error');
+          return;
+        }
+        dueAmount = total - paidAmount;
+        status = 'Partial';
+      } else if (state.paymentMode === 'Credit') {
+        paidAmount = 0;
+        dueAmount = total;
+        status = 'Unpaid';
+      }
+
+      const btn = document.getElementById('btn-complete-sale');
+      btn.disabled = true;
+      btn.textContent = 'Saving Bill...';
+
+      try {
+        const nextNum = (state.settings.lastBillNum || 1000) + 1;
+        const billNo = `LB-${nextNum}`;
+        const now = Date.now();
+
+        const billData = {
+          billNo,
+          customerId: custObj ? custObj.id : null,
+          customerName: custObj ? custObj.name : 'Walk-in Customer',
+          customerPhone: custObj ? (custObj.phone || '') : '',
+          paymentMode: state.paymentMode,
+          status,
+          items: state.cart.map(c => ({ ...c })),
+          subtotal,
+          discount,
+          total,
+          totalCost,
+          paidAmount,
+          dueAmount,
+          createdAt: now
+        };
+
+        const billId = await dbSave('bills', billData);
+        await dbSave('settings', { lastBillNum: nextNum }, 'shop_config');
+
+        // Deduct stock
+        for (const item of state.cart) {
+          const prod = state.products.find(p => p.id === item.id);
+          if (prod) {
+            await dbSave('products', { stock: Math.max(0, Number(prod.stock || 0) - item.qty) }, prod.id);
+          }
+        }
+
+        // Log Cash Inflow if paidAmount > 0
+        if (paidAmount > 0) {
+          await dbSave('transactions', {
+            type: 'sale',
+            title: `${status === 'Paid' ? 'Cash Sale' : 'Partial Sale'} (${billNo})`,
+            category: 'POS Sales',
+            amount: paidAmount,
+            note: billData.customerName,
+            billId,
+            createdAt: now,
+            auto: true
+          });
+        }
+
+        // Update Customer Profile & Ledger if saved customer
+        if (custObj) {
+          const newBalance = Number(custObj.balance || 0) + dueAmount;
+          const newPurchases = Number(custObj.totalPurchases || 0) + total;
+          const newPaid = Number(custObj.totalPaid || 0) + paidAmount;
+          const ledger = Array.isArray(custObj.ledger) ? [...custObj.ledger] : [];
+          ledger.push({
+            type: 'bill',
+            billNo,
+            billId,
+            amount: total,
+            paid: paidAmount,
+            due: dueAmount,
+            runningBalance: newBalance,
+            note: `Bill ${billNo} (${status})`,
+            date: now
+          });
+          await dbSave('customers', {
+            balance: newBalance,
+            totalPurchases: newPurchases,
+            totalPaid: newPaid,
+            ledger,
+            updatedAt: now
+          }, custObj.id);
+        }
+
+        state.cart = [];
+        updateCartUI();
+        renderPOS();
+        closeModal('modal-checkout');
+        showToast(`Bill ${billNo} completed!`);
+        openReceiptModal({ ...billData, id: billId });
+      } catch (err) {
+        console.error(err);
+        showToast('Error saving bill', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Complete Bill & Receipt';
+      }
+    };
+
+    // ==================== RECEIPT MODAL & VOID ====================
+    window.openReceiptModal = (bill) => {
+      state.activeReceiptBillId = bill.id;
+      document.getElementById('rec-shop-name').textContent = state.settings.shopName || 'Lakmal Booshop';
+      document.getElementById('rec-shop-address').textContent = state.settings.shopAddress || '';
+      document.getElementById('rec-shop-phone').textContent = state.settings.shopPhone ? `Tel: ${state.settings.shopPhone}` : '';
+      document.getElementById('rec-bill-no').textContent = bill.billNo;
+      document.getElementById('rec-date').textContent = fmtDate(bill.createdAt);
+      document.getElementById('rec-customer').textContent = bill.customerName || 'Walk-in';
+      document.getElementById('rec-status').textContent = bill.status || 'Paid';
+
+      const isVoided = bill.status === 'Voided';
+      document.getElementById('rec-void-banner').classList.toggle('hidden', !isVoided);
+      document.getElementById('btn-void-bill').classList.toggle('hidden', isVoided);
+
+      document.getElementById('rec-items').innerHTML = (bill.items || []).map(i => `
+        <tr>
+          <td class="py-0.5 pr-1">${i.name}</td>
+          <td class="py-0.5 text-center">${i.qty}</td>
+          <td class="py-0.5 text-right">${(i.sellingPrice * i.qty).toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('rec-subtotal').textContent = fmtRs(bill.subtotal);
+      if (bill.discount > 0) {
+        document.getElementById('rec-discount-row').classList.remove('hidden');
+        document.getElementById('rec-discount').textContent = `- ${fmtRs(bill.discount)}`;
+      } else {
+        document.getElementById('rec-discount-row').classList.add('hidden');
+      }
+      document.getElementById('rec-total').textContent = fmtRs(bill.total);
+      document.getElementById('rec-paid').textContent = fmtRs(bill.paidAmount ?? bill.total);
+
+      const due = Number(bill.dueAmount || 0);
+      document.getElementById('rec-due-row').classList.toggle('hidden', due <= 0);
+      document.getElementById('rec-due').textContent = fmtRs(due);
+      document.getElementById('rec-footer').textContent = state.settings.receiptFooter || 'Thank you!';
+
+      openModal('modal-receipt');
+    };
+
+    window.confirmVoidActiveBill = () => {
+      const bill = state.bills.find(b => b.id === state.activeReceiptBillId);
+      if (!bill || bill.status === 'Voided') return;
+      showConfirm('Void / Cancel Bill?', `This will cancel ${bill.billNo}, restore stock quantities, and reverse any customer debt.`, async () => {
+        await dbSave('bills', { status: 'Voided', voidedAt: Date.now() }, bill.id);
+
+        for (const item of (bill.items || [])) {
+          const prod = state.products.find(p => p.id === item.id);
+          if (prod) {
+            await dbSave('products', { stock: Number(prod.stock || 0) + Number(item.qty || 0) }, prod.id);
+          }
+        }
+
+        if (bill.customerId) {
+          const cust = state.customers.find(c => c.id === bill.customerId);
+          if (cust) {
+            const newBal = Math.max(0, Number(cust.balance || 0) - Number(bill.dueAmount || 0));
+            const newPurch = Math.max(0, Number(cust.totalPurchases || 0) - Number(bill.total || 0));
+            const newPaid = Math.max(0, Number(cust.totalPaid || 0) - Number(bill.paidAmount || 0));
+            const ledger = Array.isArray(cust.ledger) ? [...cust.ledger] : [];
+            ledger.push({
+              type: 'void',
+              billNo: bill.billNo,
+              amount: bill.total,
+              runningBalance: newBal,
+              note: `Voided Bill ${bill.billNo}`,
+              date: Date.now()
+            });
+            await dbSave('customers', { balance: newBal, totalPurchases: newPurch, totalPaid: newPaid, ledger }, cust.id);
+          }
+        }
+
+        const linkedTx = state.transactions.find(t => t.billId === bill.id);
+        if (linkedTx) await dbDelete('transactions', linkedTx.id);
+
+        closeModal('modal-receipt');
+        showToast(`Bill ${bill.billNo} voided & stock restored!`);
+      });
+    };
+
+    window.shareReceiptWhatsApp = () => {
+      const b = state.bills.find(x => x.id === state.activeReceiptBillId);
+      if (!b) return;
+      const lines = [
+        `*${state.settings.shopName || 'Lakmal Booshop'}*`,
+        state.settings.shopPhone ? `Tel: ${state.settings.shopPhone}` : '',
+        `--------------------------`,
+        `Bill No: *${b.billNo}* (${b.status})`,
+        `Date: ${fmtDate(b.createdAt)}`,
+        `Customer: ${b.customerName}`,
+        `--------------------------`,
+        ...(b.items || []).map(i => `${i.name} x${i.qty} = Rs. ${(i.sellingPrice * i.qty).toFixed(2)}`),
+        `--------------------------`,
+        b.discount > 0 ? `Subtotal: ${fmtRs(b.subtotal)}\nDiscount: -${fmtRs(b.discount)}` : '',
+        `*NET TOTAL: ${fmtRs(b.total)}*`,
+        `Paid: ${fmtRs(b.paidAmount ?? b.total)}`,
+        b.dueAmount > 0 ? `*BALANCE DUE: ${fmtRs(b.dueAmount)}*` : '',
+        `--------------------------`,
+        state.settings.receiptFooter || 'Thank you!'
+      ].filter(Boolean).join('\n');
+
+      window.open(`https://wa.me/${formatPhoneForWA(b.customerPhone)}?text=${encodeURIComponent(lines)}`, '_blank');
+    };
+
+    window.downloadReceiptImage = async () => {
+      const el = document.getElementById('receipt-capture-area');
+      const b = state.bills.find(x => x.id === state.activeReceiptBillId);
+      try {
+        showToast('Generating PNG bill...');
+        const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff' });
+        const link = document.createElement('a');
+        link.download = `${b ? b.billNo : 'receipt'}_LakmalBooshop.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('PNG bill downloaded!');
+      } catch (err) {
+        showToast('Could not generate PNG', 'error');
+      }
+    };
+
+    window.printReceiptRawBT = () => {
+      const b = state.bills.find(x => x.id === state.activeReceiptBillId);
+      if (!b) return;
+      const line = '--------------------------------\n';
+      let txt = `${(state.settings.shopName || 'LAKMAL BOOSHOP').toUpperCase()}\n`;
+      if (state.settings.shopAddress) txt += `${state.settings.shopAddress}\n`;
+      if (state.settings.shopPhone) txt += `Tel: ${state.settings.shopPhone}\n`;
+      txt += line;
+      txt += `Bill: ${b.billNo}  [${b.status}]\n`;
+      txt += `Date: ${fmtDate(b.createdAt)}\n`;
+      txt += `Cust: ${b.customerName}\n`;
+      txt += line;
+      (b.items || []).forEach(i => {
+        txt += `${i.name}\n  ${i.qty} x ${i.sellingPrice.toFixed(2)} = Rs.${(i.sellingPrice * i.qty).toFixed(2)}\n`;
+      });
+      txt += line;
+      if (b.discount > 0) {
+        txt += `Subtotal: ${fmtRs(b.subtotal)}\n`;
+        txt += `Discount: -${fmtRs(b.discount)}\n`;
+      }
+      txt += `NET TOTAL: ${fmtRs(b.total)}\n`;
+      txt += `Paid:      ${fmtRs(b.paidAmount ?? b.total)}\n`;
+      if (b.dueAmount > 0) txt += `BAL DUE:   ${fmtRs(b.dueAmount)}\n`;
+      txt += line;
+      txt += `${state.settings.receiptFooter || 'Thank you!'}\n\n\n`;
+
+      const b64 = btoa(unescape(encodeURIComponent(txt)));
+      window.location.href = `rawbt:base64,${b64}`;
+    };
+
+    // ==================== TAB 2: CUSTOMERS & LOANS ====================
+    window.setCustomerFilter = (f) => {
+      state.customerFilter = f;
+      document.getElementById('cust-filter-all').className = f === 'all' ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gold text-obsidian transition' : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition';
+      document.getElementById('cust-filter-loan').className = f === 'loan' ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-crimsonAcc text-white transition' : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition';
+      renderCustomers();
+    };
+
+    window.renderCustomers = () => {
+      const totalCredit = state.customers.reduce((s, c) => s + Math.max(0, Number(c.balance || 0)), 0);
+      const loanCount = state.customers.filter(c => Number(c.balance || 0) > 0).length;
+      document.getElementById('cust-total-credit').textContent = fmtRs(totalCredit);
+      document.getElementById('cust-count-summary').textContent = `${state.customers.length} Customers • ${loanCount} with loan balance`;
+
+      const search = (document.getElementById('cust-search').value || '').toLowerCase();
+      const filtered = state.customers.filter(c => {
+        const matchSearch = (c.name || '').toLowerCase().includes(search) || (c.phone || '').includes(search);
+        const matchFilter = state.customerFilter === 'all' || Number(c.balance || 0) > 0;
+        return matchSearch && matchFilter;
+      });
+
+      const container = document.getElementById('customers-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-xs text-gray-500">No customers found. Tap "+ Add" to save a customer.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const hasLoan = Number(c.balance || 0) > 0;
+        return `
+          <div onclick="openCustomerProfile('${c.id}')" class="bg-card border border-borderDark rounded-2xl p-3.5 flex items-center justify-between gap-3 active:scale-[0.99] transition cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-full ${hasLoan ? 'bg-crimsonAcc/15 text-crimsonAcc' : 'bg-gold/15 text-goldBright'} flex items-center justify-center font-bold text-sm shrink-0">
+                ${(c.name || 'C').charAt(0).toUpperCase()}
+              </div>
+              <div class="min-w-0">
+                <h4 class="text-sm font-bold text-white truncate">${c.name}</h4>
+                <p class="text-[11px] text-gray-400 truncate">${c.phone || 'No phone'}${c.address ? ' • ' + c.address : ''}</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-extrabold ${hasLoan ? 'text-crimsonAcc' : 'text-emeraldAcc'}">${fmtRs(c.balance || 0)}</p>
+              <span class="text-[10px] font-semibold text-gray-400">${hasLoan ? 'Loan Due' : 'Settled'} <i class="fa-solid fa-chevron-right ml-0.5 text-[9px]"></i></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.openCustomerFormModal = (custId = null) => {
+      const c = custId ? state.customers.find(x => x.id === custId) : null;
+      document.getElementById('cform-title').textContent = c ? 'Edit Customer' : 'Add Customer';
+      document.getElementById('cform-id').value = c ? c.id : '';
+      document.getElementById('cform-name').value = c ? c.name : '';
+      document.getElementById('cform-phone').value = c ? (c.phone || '') : '';
+      document.getElementById('cform-address').value = c ? (c.address || '') : '';
+      document.getElementById('cform-notes').value = c ? (c.notes || '') : '';
+      document.getElementById('cform-delete-btn').classList.toggle('hidden', !c);
+      openModal('modal-customer-form');
+    };
+
+    window.saveCustomerForm = async () => {
+      const id = document.getElementById('cform-id').value;
+      const name = document.getElementById('cform-name').value.trim();
+      const phone = document.getElementById('cform-phone').value.trim();
+      const address = document.getElementById('cform-address').value.trim();
+      const notes = document.getElementById('cform-notes').value.trim();
+      if (!name) { showToast('Customer name is required', 'error'); return; }
+
+      if (id) {
+        await dbSave('customers', { name, phone, address, notes, updatedAt: Date.now() }, id);
+        showToast('Customer updated!');
+      } else {
+        await dbSave('customers', {
+          name, phone, address, notes,
+          balance: 0, totalPurchases: 0, totalPaid: 0,
+          ledger: [], updatedAt: Date.now()
+        });
+        showToast('Customer added!');
+      }
+      closeModal('modal-customer-form');
+    };
+
+    window.deleteCurrentCustomer = () => {
+      const id = document.getElementById('cform-id').value;
+      if (!id) return;
+      showConfirm('Delete Customer?', 'This will permanently delete this customer profile and ledger.', async () => {
+        await dbDelete('customers', id);
+        closeModal('modal-customer-form');
+        closeModal('modal-customer-profile');
+        showToast('Customer deleted');
+      });
+    };
+
+    window.openCustomerProfile = (custId) => {
+      state.activeCustomerId = custId;
+      renderCustomerProfile(custId);
+      openModal('modal-customer-profile');
+    };
+
+    window.editActiveCustomer = () => {
+      if (state.activeCustomerId) openCustomerFormModal(state.activeCustomerId);
+    };
+
+    function renderCustomerProfile(custId) {
+      const c = state.customers.find(x => x.id === custId);
+      if (!c) return;
+      document.getElementById('cprof-name').textContent = c.name;
+      document.getElementById('cprof-meta').textContent = `${c.phone || 'No phone'}${c.address ? ' • ' + c.address : ''}`;
+      document.getElementById('cprof-purchases').textContent = fmtRs(c.totalPurchases || 0);
+      document.getElementById('cprof-paid').textContent = fmtRs(c.totalPaid || 0);
+
+      const bal = Number(c.balance || 0);
+      const balEl = document.getElementById('cprof-balance');
+      balEl.textContent = fmtRs(bal);
+      balEl.className = `text-xs font-extrabold mt-0.5 ${bal > 0 ? 'text-crimsonAcc' : 'text-emeraldAcc'}`;
+
+      document.getElementById('cprof-pay-amount').value = '';
+      document.getElementById('cprof-pay-note').value = '';
+
+      const ledger = [...(c.ledger || [])].reverse();
+      document.getElementById('cprof-ledger').innerHTML = ledger.length === 0
+        ? `<p class="text-xs text-gray-500 text-center py-6">No bills or payments recorded yet.</p>`
+        : ledger.map(entry => {
+            const isPay = entry.type === 'settlement';
+            const isVoid = entry.type === 'void';
+            return `
+              <div class="bg-obsidian border border-borderDark rounded-xl p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold text-white truncate">
+                    ${isPay ? `Settlement (${entry.method || 'Cash'})` : isVoid ? entry.note : `Bill ${entry.billNo}`}
+                  </p>
+                  <p class="text-[10px] text-gray-400 truncate">${entry.note || ''} • ${fmtDate(entry.date)}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-xs font-extrabold ${isPay ? 'text-emeraldAcc' : isVoid ? 'text-gray-400' : 'text-crimsonAcc'}">
+                    ${isPay ? '-' : isVoid ? '' : '+'} ${fmtRs(isPay ? entry.amount : (entry.due ?? entry.amount))}
+                  </p>
+                  <p class="text-[10px] text-gray-500">Bal: ${fmtRs(entry.runningBalance)}</p>
+                </div>
+              </div>
+            `;
+          }).join('');
+    }
+
+    window.recordCustomerSettlement = async () => {
+      const c = state.customers.find(x => x.id === state.activeCustomerId);
+      if (!c) return;
+      const amount = Number(document.getElementById('cprof-pay-amount').value || 0);
+      const method = document.getElementById('cprof-pay-method').value;
+      const note = document.getElementById('cprof-pay-note').value.trim() || 'Partial/Loan settlement';
+
+      if (amount <= 0) { showToast('Enter a valid payment amount', 'error'); return; }
+      const now = Date.now();
+      const newBalance = Math.max(0, Number(c.balance || 0) - amount);
+      const newPaid = Number(c.totalPaid || 0) + amount;
+      const ledger = Array.isArray(c.ledger) ? [...c.ledger] : [];
+      ledger.push({
+        type: 'settlement',
+        amount,
+        method,
+        note,
+        runningBalance: newBalance,
+        date: now
+      });
+
+      await dbSave('customers', { balance: newBalance, totalPaid: newPaid, ledger, updatedAt: now }, c.id);
+      await dbSave('transactions', {
+        type: 'loan_settlement',
+        title: `Loan Settlement - ${c.name}`,
+        category: 'Loan Collection',
+        amount,
+        note: `${method}${note ? ' • ' + note : ''}`,
+        createdAt: now,
+        auto: true
+      });
+
+      renderCustomerProfile(c.id);
+      showToast(`Recorded ${fmtRs(amount)}! Remaining: ${fmtRs(newBalance)}`);
+    };
+
+    window.sendCustomerLoanReminder = () => {
+      const c = state.customers.find(x => x.id === state.activeCustomerId);
+      if (!c) return;
+      const msg = `Hello ${c.name},\nFriendly reminder from *${state.settings.shopName || 'Lakmal Booshop'}*.\nYour current outstanding loan balance is *${fmtRs(c.balance || 0)}*.\nThank you!`;
+      window.open(`https://wa.me/${formatPhoneForWA(c.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    window.sendLastPaymentReceiptWA = () => {
+      const c = state.customers.find(x => x.id === state.activeCustomerId);
+      if (!c) return;
+      const settlements = (c.ledger || []).filter(l => l.type === 'settlement');
+      const last = settlements[settlements.length - 1];
+      if (!last) { showToast('No settlement payment found yet', 'error'); return; }
+      const msg = `*PAYMENT RECEIPT — ${state.settings.shopName || 'Lakmal Booshop'}*\nDate: ${fmtDate(last.date)}\nCustomer: ${c.name}\nAmount Paid: *${fmtRs(last.amount)}* (${last.method || 'Cash'})\nRemaining Balance: *${fmtRs(c.balance || 0)}*\nThank you!`;
+      window.open(`https://wa.me/${formatPhoneForWA(c.phone)}?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    // ==================== TAB 3: STOCK ====================
+    window.setStockFilter = (f) => {
+      state.stockFilter = f;
+      document.getElementById('stock-filter-all').className = f === 'all' ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gold text-obsidian transition' : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition';
+      document.getElementById('stock-filter-low').className = f === 'low' ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-crimsonAcc text-white transition' : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition';
+      renderStock();
+    };
+
+    window.renderStock = () => {
+      const totalValue = state.products.reduce((s, p) => s + (Number(p.costPrice || 0) * Number(p.stock || 0)), 0);
+      const lowCount = state.products.filter(p => Number(p.stock || 0) <= Number(p.lowStockAlert || 5)).length;
+      document.getElementById('stock-sum-count').textContent = state.products.length;
+      document.getElementById('stock-sum-value').textContent = fmtRs(totalValue);
+      document.getElementById('stock-sum-low').textContent = lowCount;
+
+      const search = (document.getElementById('stock-search').value || '').toLowerCase();
+      const list = state.products.filter(p => {
+        const matchSearch = (p.name || '').toLowerCase().includes(search) || (p.sku || '').toLowerCase().includes(search) || (p.category || '').toLowerCase().includes(search);
+        const isLow = Number(p.stock || 0) <= Number(p.lowStockAlert || 5);
+        return matchSearch && (state.stockFilter === 'all' || isLow);
+      });
+
+      const container = document.getElementById('stock-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-xs text-gray-500">No stock items match your filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(p => {
+        const isLow = Number(p.stock || 0) <= Number(p.lowStockAlert || 5);
+        return `
+          <div class="bg-card border ${isLow ? 'border-crimsonAcc/40' : 'border-borderDark'} rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <h4 class="text-sm font-bold text-white truncate">${p.name}</h4>
+              </div>
+              <p class="text-[10px] text-gray-400 mt-0.5">${p.sku ? p.sku + ' • ' : ''}${p.category || 'General'}</p>
+              <div class="flex items-center gap-3 mt-1 text-xs">
+                <span class="text-gray-400">Cost: <b class="text-gray-300">${fmtRs(p.costPrice)}</b></span>
+                <span class="text-gray-400">Sell: <b class="text-goldBright">${fmtRs(p.sellingPrice)}</b></span>
+              </div>
+              <div class="mt-1.5">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${isLow ? 'bg-crimsonAcc/15 text-crimsonAcc' : 'bg-emeraldAcc/15 text-emeraldAcc'}">
+                  Stock: ${p.stock || 0} ${isLow ? '(Low!)' : ''}
+                </span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button onclick="openRestockModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-emeraldAcc/15 border border-emeraldAcc/30 text-emeraldAcc text-[11px] font-bold active:scale-95 transition">+ Restock</button>
+              <button onclick="openProductModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-obsidian border border-borderDark text-gray-300 text-[11px] font-semibold active:scale-95 transition"><i class="fa-solid fa-pen mr-1"></i> Edit</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.openProductModal = (prodId = null) => {
+      const p = prodId ? state.products.find(x => x.id === prodId) : null;
+      document.getElementById('prod-modal-title').textContent = p ? 'Edit Product' : 'Add New Product';
+      document.getElementById('prod-id').value = p ? p.id : '';
+      document.getElementById('prod-name').value = p ? p.name : '';
+      document.getElementById('prod-sku').value = p ? (p.sku || '') : '';
+      document.getElementById('prod-category').value = p ? (p.category || '') : '';
+      document.getElementById('prod-cost').value = p ? p.costPrice : '';
+      document.getElementById('prod-price').value = p ? p.sellingPrice : '';
+      document.getElementById('prod-stock').value = p ? p.stock : '';
+      document.getElementById('prod-alert').value = p ? (p.lowStockAlert || 5) : 5;
+      document.getElementById('prod-delete-btn').classList.toggle('hidden', !p);
+      openModal('modal-product');
+    };
+
+    window.saveProduct = async () => {
+      const id = document.getElementById('prod-id').value;
+      const name = document.getElementById('prod-name').value.trim();
+      const sku = document.getElementById('prod-sku').value.trim();
+      const category = document.getElementById('prod-category').value.trim() || 'General';
+      const costPrice = Number(document.getElementById('prod-cost').value || 0);
+      const sellingPrice = Number(document.getElementById('prod-price').value || 0);
+      const stock = Number(document.getElementById('prod-stock').value || 0);
+      const lowStockAlert = Number(document.getElementById('prod-alert').value || 5);
+      if (!name || sellingPrice <= 0) { showToast('Enter product name and valid selling price', 'error'); return; }
+      await dbSave('products', { name, sku, category, costPrice, sellingPrice, stock, lowStockAlert }, id || null);
+      closeModal('modal-product');
+      showToast(id ? 'Product updated!' : 'Product added!');
+    };
+
+    window.deleteCurrentProduct = () => {
+      const id = document.getElementById('prod-id').value;
+      if (!id) return;
+      showConfirm('Delete Product?', 'Remove this product permanently from stock?', async () => {
+        await dbDelete('products', id);
+        closeModal('modal-product');
+        showToast('Product deleted');
+      });
+    };
+
+    window.openRestockModal = (prodId) => {
+      const p = state.products.find(x => x.id === prodId);
+      if (!p) return;
+      document.getElementById('restock-prod-id').value = p.id;
+      document.getElementById('restock-item-name').textContent = `${p.name} (Current: ${p.stock})`;
+      document.getElementById('restock-qty').value = 10;
+      document.getElementById('restock-log-expense').checked = true;
+      updateRestockCostPreview();
+      openModal('modal-restock');
+    };
+
+    window.updateRestockCostPreview = () => {
+      const id = document.getElementById('restock-prod-id').value;
+      const qty = Number(document.getElementById('restock-qty').value || 0);
+      const p = state.products.find(x => x.id === id);
+      const cost = p ? Number(p.costPrice || 0) * qty : 0;
+      document.getElementById('restock-cost-preview').textContent = fmtRs(cost);
+    };
+
+    window.confirmRestock = async () => {
+      const id = document.getElementById('restock-prod-id').value;
+      const qty = Number(document.getElementById('restock-qty').value || 0);
+      const logExp = document.getElementById('restock-log-expense').checked;
+      const p = state.products.find(x => x.id === id);
+      if (!p || qty <= 0) return;
+
+      await dbSave('products', { stock: Number(p.stock || 0) + qty }, id);
+      if (logExp && Number(p.costPrice || 0) > 0) {
+        await dbSave('transactions', {
+          type: 'expense',
+          title: `Restock: ${p.name} (x${qty})`,
+          category: 'Stock Purchase',
+          amount: Number(p.costPrice || 0) * qty,
+          note: `Auto-logged from Stock`,
+          createdAt: Date.now(),
+          auto: false
+        });
+      }
+      closeModal('modal-restock');
+      showToast(`Added +${qty} to ${p.name}`);
+    };
+
+    // ==================== TAB 4: BILLS HISTORY ====================
+    window.setBillFilter = (f) => {
+      state.billFilter = f;
+      ['all', 'Paid', 'Partial', 'Unpaid', 'Voided'].forEach(k => {
+        document.getElementById(`bill-filter-${k}`).className = k === f
+          ? 'px-3 py-1.5 rounded-full text-xs font-semibold bg-gold text-obsidian transition shrink-0'
+          : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition shrink-0';
+      });
+      renderBills();
+    };
+
+    window.renderBills = () => {
+      const search = (document.getElementById('bills-search').value || '').toLowerCase();
+      const filtered = state.bills.filter(b => {
+        const matchSearch = (b.billNo || '').toLowerCase().includes(search) || (b.customerName || '').toLowerCase().includes(search);
+        const matchStatus = state.billFilter === 'all' || (b.status || 'Paid') === state.billFilter;
+        return matchSearch && matchStatus;
+      });
+
+      const container = document.getElementById('bills-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 text-xs text-gray-500">No bills found.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(b => {
+        const st = b.status || 'Paid';
+        const badge = st === 'Paid' ? 'bg-emeraldAcc/15 text-emeraldAcc'
+          : st === 'Partial' ? 'bg-amberAcc/15 text-amberAcc'
+          : st === 'Voided' ? 'bg-gray-600/30 text-gray-400 line-through'
+          : 'bg-crimsonAcc/15 text-crimsonAcc';
+        return `
+          <div onclick="openBillById('${b.id}')" class="bg-card border border-borderDark rounded-2xl p-3.5 flex items-center justify-between active:scale-[0.99] transition cursor-pointer">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-extrabold text-goldBright">${b.billNo}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge}">${st}</span>
+              </div>
+              <p class="text-xs text-white font-medium mt-0.5">${b.customerName || 'Walk-in'}</p>
+              <p class="text-[10px] text-gray-400 mt-0.5">${fmtDate(b.createdAt)}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm font-extrabold text-white">${fmtRs(b.total)}</p>
+              ${b.dueAmount > 0 && st !== 'Voided' ? `<p class="text-[10px] font-bold text-crimsonAcc">Due: ${fmtRs(b.dueAmount)}</p>` : `<p class="text-[10px] text-emeraldAcc">Paid: ${fmtRs(b.paidAmount ?? b.total)}</p>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.openBillById = (id) => {
+      const b = state.bills.find(x => x.id === id);
+      if (b) openReceiptModal(b);
+    };
+
+    // ==================== TAB 5: ACCOUNTS & REPORTS ====================
+    window.setAccountPeriod = (period) => {
+      state.accountPeriod = period;
+      ['today', 'week', 'month', 'all', 'custom'].forEach(p => {
+        document.getElementById(`acc-period-${p}`).className = p === period
+          ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-gold text-obsidian whitespace-nowrap transition'
+          : 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-gray-400 whitespace-nowrap transition';
+      });
+      const customBox = document.getElementById('acc-custom-dates');
+      customBox.classList.toggle('hidden', period !== 'custom');
+      if (period === 'custom') {
+        if (!document.getElementById('acc-date-from').value) document.getElementById('acc-date-from').value = todayISO();
+        if (!document.getElementById('acc-date-to').value) document.getElementById('acc-date-to').value = todayISO();
+      }
+      renderAccounts();
+    };
+
+    window.setLedgerTab = (t) => {
+      state.ledgerTab = t;
+      ['all', 'income', 'expense'].forEach(k => {
+        document.getElementById(`ledger-tab-${k}`).className = k === t
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-gold text-obsidian'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-card text-gray-400';
+      });
+      renderAccounts();
+    };
+
+    window.setChartMode = (mode) => {
+      state.chartMode = mode;
+      document.getElementById('chart-mode-bar').className = mode === 'bar' ? 'px-2 py-1 rounded-md text-[10px] font-bold bg-gold text-obsidian' : 'px-2 py-1 rounded-md text-[10px] font-bold text-gray-400';
+      document.getElementById('chart-mode-doughnut').className = mode === 'doughnut' ? 'px-2 py-1 rounded-md text-[10px] font-bold bg-gold text-obsidian' : 'px-2 py-1 rounded-md text-[10px] font-bold text-gray-400';
+      renderAccounts();
+    };
+
+    function isInPeriod(ts) {
+      if (state.accountPeriod === 'all') return true;
+      const d = new Date(ts || 0);
+      const now = new Date();
+      if (state.accountPeriod === 'today') {
+        return d.toDateString() === now.toDateString();
+      }
+      if (state.accountPeriod === 'week') {
+        const weekAgo = new Date();
+        weekAgo.setDate(now.getDate() - 7);
+        weekAgo.setHours(0, 0, 0, 0);
+        return d >= weekAgo;
+      }
+      if (state.accountPeriod === 'month') {
+        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      }
+      if (state.accountPeriod === 'custom') {
+        const fromStr = document.getElementById('acc-date-from').value;
+        const toStr = document.getElementById('acc-date-to').value;
+        const from = fromStr ? new Date(fromStr + 'T00:00:00') : new Date(0);
+        const to = toStr ? new Date(toStr + 'T23:59:59') : new Date();
+        return d >= from && d <= to;
+      }
+      return true;
+    }
+
+    function getAccountMetrics() {
+      const periodBills = state.bills.filter(b => b.status !== 'Voided' && isInPeriod(b.createdAt));
+      const periodTx = state.transactions.filter(t => isInPeriod(t.createdAt));
+
+      const grossSales = periodBills.reduce((s, b) => s + Number(b.subtotal || b.total || 0), 0);
+      const netSales = periodBills.reduce((s, b) => s + Number(b.total || 0), 0);
+      const totalCOGS = periodBills.reduce((s, b) => s + Number(b.totalCost || 0), 0);
+      const creditGiven = periodBills.reduce((s, b) => s + Number(b.dueAmount || 0), 0);
+
+      const cashInflow = periodTx.filter(t => t.type !== 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalExpenses = periodTx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const grossProfit = netSales - totalCOGS;
+      const netProfit = grossProfit - totalExpenses;
+
+      return { periodBills, periodTx, grossSales, netSales, totalCOGS, creditGiven, cashInflow, totalExpenses, grossProfit, netProfit };
+    }
+
+    window.renderAccounts = () => {
+      const m = getAccountMetrics();
+      document.getElementById('acc-total-sales').textContent = fmtRs(m.netSales);
+      document.getElementById('acc-gross-sales').textContent = `Gross: ${fmtRs(m.grossSales)}`;
+      document.getElementById('acc-cash-inflow').textContent = fmtRs(m.cashInflow);
+      document.getElementById('acc-credit-given').textContent = fmtRs(m.creditGiven);
+      document.getElementById('acc-total-expenses').textContent = fmtRs(m.totalExpenses);
+      document.getElementById('acc-gross-profit').textContent = fmtRs(m.grossProfit);
+
+      const npEl = document.getElementById('acc-net-profit');
+      npEl.textContent = fmtRs(m.netProfit);
+      npEl.className = `text-sm font-extrabold mt-0.5 ${m.netProfit >= 0 ? 'text-emeraldAcc' : 'text-crimsonAcc'}`;
+
+      renderAccountsChart(m);
+
+      const filteredTx = m.periodTx.filter(t => {
+        if (state.ledgerTab === 'income') return t.type !== 'expense';
+        if (state.ledgerTab === 'expense') return t.type === 'expense';
+        return true;
+      });
+
+      const ledgerEl = document.getElementById('accounts-ledger');
+      if (filteredTx.length === 0) {
+        ledgerEl.innerHTML = `<div class="text-center py-8 text-xs text-gray-500">No transactions in this period.</div>`;
+        return;
+      }
+
+      ledgerEl.innerHTML = filteredTx.map(t => {
+        const isExp = t.type === 'expense';
+        return `
+          <div class="bg-card border border-borderDark rounded-xl p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isExp ? 'bg-crimsonAcc/15 text-crimsonAcc' : 'bg-emeraldAcc/15 text-emeraldAcc'}">
+                <i class="fa-solid ${isExp ? 'fa-arrow-trend-down' : 'fa-arrow-trend-up'} text-xs"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-white truncate">${t.title}</p>
+                <p class="text-[10px] text-gray-400 truncate">${t.category || 'General'} • ${fmtDate(t.createdAt)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-extrabold ${isExp ? 'text-crimsonAcc' : 'text-emeraldAcc'}">
+                ${isExp ? '-' : '+'} ${fmtRs(t.amount)}
+              </span>
+              ${!t.auto ? `<button onclick="deleteTransaction('${t.id}')" class="text-gray-500 hover:text-crimsonAcc text-xs p-1"><i class="fa-solid fa-trash"></i></button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    function renderAccountsChart(m) {
+      const ctx = document.getElementById('accounts-chart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      if (accountsChart) accountsChart.destroy();
+
+      const isLight = getCurrentTheme() === 'light';
+      const gridColor = isLight ? '#e2e8f0' : '#262c3a';
+      const tickColor = isLight ? '#475569' : '#9ca3af';
+      const labelColor = isLight ? '#0f172a' : '#e5e7eb';
+
+      if (state.chartMode === 'bar') {
+        accountsChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Cash Inflow', 'Expenses', 'Net Profit'],
+            datasets: [{
+              data: [m.cashInflow, m.totalExpenses, m.netProfit],
+              backgroundColor: ['#10b981', '#ef4444', '#d4af37'],
+              borderRadius: 8,
+              barThickness: 32
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10 } } },
+              x: { grid: { display: false }, ticks: { color: labelColor, font: { size: 11 } } }
+            }
+          }
+        });
+      } else {
+        const expByCat = {};
+        m.periodTx.filter(t => t.type === 'expense').forEach(t => {
+          const cat = t.category || 'Other';
+          expByCat[cat] = (expByCat[cat] || 0) + Number(t.amount || 0);
+        });
+        const labels = Object.keys(expByCat);
+        const data = Object.values(expByCat);
+        accountsChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: labels.length ? labels : ['No Expenses'],
+            datasets: [{
+              data: data.length ? data : [1],
+              backgroundColor: data.length ? ['#ef4444', '#f59e0b', '#d4af37', '#3b82f6', '#8b5cf6', '#10b981', '#6b7280'] : [gridColor],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'right', labels: { color: labelColor, font: { size: 10 }, boxWidth: 10 } }
+            }
+          }
+        });
+      }
+    }
+
+    window.openTransactionModal = () => {
+      document.getElementById('tx-title').value = '';
+      document.getElementById('tx-amount').value = '';
+      document.getElementById('tx-note').value = '';
+      document.getElementById('tx-date').value = todayISO();
+      setTxType('expense');
+      openModal('modal-transaction');
+    };
+
+    window.setTxType = (type) => {
+      state.txType = type;
+      document.getElementById('tx-type-expense').className = type === 'expense'
+        ? 'py-2.5 rounded-xl border-2 border-crimsonAcc bg-crimsonAcc/15 text-crimsonAcc font-bold text-xs'
+        : 'py-2.5 rounded-xl border border-borderDark bg-obsidian text-gray-400 font-bold text-xs';
+      document.getElementById('tx-type-income').className = type === 'income'
+        ? 'py-2.5 rounded-xl border-2 border-emeraldAcc bg-emeraldAcc/15 text-emeraldAcc font-bold text-xs'
+        : 'py-2.5 rounded-xl border border-borderDark bg-obsidian text-gray-400 font-bold text-xs';
+      const cats = type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+      document.getElementById('tx-category').innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+    };
+
+    window.saveTransaction = async () => {
+      const title = document.getElementById('tx-title').value.trim();
+      const category = document.getElementById('tx-category').value;
+      const amount = Number(document.getElementById('tx-amount').value || 0);
+      const dateStr = document.getElementById('tx-date').value;
+      const note = document.getElementById('tx-note').value.trim();
+      if (!title || amount <= 0) { showToast('Enter title and valid amount', 'error'); return; }
+      const ts = dateStr ? new Date(dateStr + 'T12:00:00').getTime() : Date.now();
+      await dbSave('transactions', { type: state.txType, title, category, amount, note, createdAt: ts, auto: false });
+      closeModal('modal-transaction');
+      showToast('Entry saved!');
+    };
+
+    window.deleteTransaction = (id) => {
+      showConfirm('Delete Entry?', 'Remove this entry from Accounts?', async () => {
+        await dbDelete('transactions', id);
+        showToast('Entry deleted');
+      });
+    };
+
+    // ==================== EXPORT & SHARE REPORTS ====================
+    window.exportReportCSV = () => {
+      const m = getAccountMetrics();
+      const rows = [
+        ['LAKMAL BOOSHOP - FINANCIAL REPORT', `Period: ${state.accountPeriod.toUpperCase()}`],
+        ['Generated At', fmtDate(Date.now())],
+        [],
+        ['SUMMARY METRIC', 'AMOUNT (Rs.)'],
+        ['Gross Sales', m.grossSales.toFixed(2)],
+        ['Net Sales', m.netSales.toFixed(2)],
+        ['Cash Inflow', m.cashInflow.toFixed(2)],
+        ['Credit Given', m.creditGiven.toFixed(2)],
+        ['Total Expenses', m.totalExpenses.toFixed(2)],
+        ['Gross Profit', m.grossProfit.toFixed(2)],
+        ['Net Profit', m.netProfit.toFixed(2)],
+        [],
+        ['DATE', 'TYPE', 'CATEGORY', 'TITLE', 'AMOUNT (Rs.)', 'NOTE'],
+        ...m.periodTx.map(t => [
+          fmtDate(t.createdAt),
+          t.type.toUpperCase(),
+          t.category || '',
+          `"${(t.title || '').replace(/"/g, '""')}"`,
+          (t.type === 'expense' ? -Number(t.amount) : Number(t.amount)).toFixed(2),
+          `"${(t.note || '').replace(/"/g, '""')}"`
+        ])
+      ];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `LakmalBooshop_Report_${state.accountPeriod}_${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV Report downloaded!');
+    };
+
+    window.printFinancialReport = () => {
+      const m = getAccountMetrics();
+      const container = document.getElementById('print-report-container');
+      container.innerHTML = `
+        <div style="max-width:750px;margin:0 auto;">
+          <div style="display:flex;justify-content:space-between;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:16px;">
+            <div>
+              <h1 style="font-size:22px;font-weight:800;margin:0;">${state.settings.shopName || 'Lakmal Booshop'}</h1>
+              <p style="font-size:12px;margin:2px 0;">${state.settings.shopAddress || ''} | ${state.settings.shopPhone || ''}</p>
+            </div>
+            <div style="text-align:right;">
+              <h2 style="font-size:16px;font-weight:700;margin:0;">FINANCIAL REPORT</h2>
+              <p style="font-size:11px;margin:2px 0;">Period: ${state.accountPeriod.toUpperCase()} | ${fmtShortDate(Date.now())}</p>
+            </div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:12px;">
+            <tr>
+              <td style="border:1px solid #ccc;padding:8px;"><b>Net Sales:</b><br/>${fmtRs(m.netSales)}</td>
+              <td style="border:1px solid #ccc;padding:8px;"><b>Cash Inflow:</b><br/>${fmtRs(m.cashInflow)}</td>
+              <td style="border:1px solid #ccc;padding:8px;"><b>Total Expenses:</b><br/>${fmtRs(m.totalExpenses)}</td>
+              <td style="border:1px solid #ccc;padding:8px;"><b>Net Profit:</b><br/>${fmtRs(m.netProfit)}</td>
+            </tr>
+          </table>
+          <h3 style="font-size:14px;font-weight:700;margin-bottom:8px;">Transaction Ledger (${m.periodTx.length} entries)</h3>
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead>
+              <tr style="background:#f3f4f6;">
+                <th style="border:1px solid #ccc;padding:6px;text-align:left;">Date</th>
+                <th style="border:1px solid #ccc;padding:6px;text-align:left;">Title</th>
+                <th style="border:1px solid #ccc;padding:6px;text-align:left;">Category</th>
+                <th style="border:1px solid #ccc;padding:6px;text-align:right;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${m.periodTx.map(t => `
+                <tr>
+                  <td style="border:1px solid #ccc;padding:5px;">${fmtDate(t.createdAt)}</td>
+                  <td style="border:1px solid #ccc;padding:5px;">${t.title}</td>
+                  <td style="border:1px solid #ccc;padding:5px;">${t.category || ''}</td>
+                  <td style="border:1px solid #ccc;padding:5px;text-align:right;font-weight:600;">${t.type === 'expense' ? '-' : '+'} ${fmtRs(t.amount)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <p style="text-align:center;font-size:10px;color:#666;margin-top:24px;">Lakmal Booshop POS • Developed by Charuka</p>
+        </div>
+      `;
+      window.print();
+    };
+
+    window.shareReportWhatsApp = () => {
+      const m = getAccountMetrics();
+      const msg = [
+        `*${state.settings.shopName || 'Lakmal Booshop'} — Financial Summary*`,
+        `Period: ${state.accountPeriod.toUpperCase()} (${fmtShortDate(Date.now())})`,
+        `--------------------------`,
+        `Net Sales: ${fmtRs(m.netSales)}`,
+        `Cash Inflow: ${fmtRs(m.cashInflow)}`,
+        `Credit Given: ${fmtRs(m.creditGiven)}`,
+        `Total Expenses: ${fmtRs(m.totalExpenses)}`,
+        `Gross Profit: ${fmtRs(m.grossProfit)}`,
+        `*NET PROFIT: ${fmtRs(m.netProfit)}*`,
+        `--------------------------`,
+        `Generated by Lakmal Booshop POS`
+      ].join('\n');
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    // ==================== SETTINGS, BACKUP & SAMPLE DATA ====================
+    function openSettingsModal() {
+      applyTheme(getCurrentTheme());
+      document.getElementById('set-shop-name').value = state.settings.shopName || 'Lakmal Booshop';
+      document.getElementById('set-shop-phone').value = state.settings.shopPhone || '';
+      document.getElementById('set-shop-address').value = state.settings.shopAddress || '';
+      document.getElementById('set-receipt-footer').value = state.settings.receiptFooter || '';
+      document.getElementById('set-workspace-id').value = getWorkspaceId();
+
+      const savedFb = localStorage.getItem(LS_KEYS.fbConfig);
+      const displayFb = (savedFb && savedFb !== 'DISABLED')
+        ? savedFb
+        : (DEFAULT_FIREBASE_CONFIG ? JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2) : '');
+      document.getElementById('set-firebase-json').value = displayFb;
+      updateSyncBadge();
+      openModal('modal-settings');
+    }
+
+    async function saveSettings() {
+      const data = {
+        shopName: document.getElementById('set-shop-name').value.trim() || 'Lakmal Booshop',
+        shopPhone: document.getElementById('set-shop-phone').value.trim(),
+        shopAddress: document.getElementById('set-shop-address').value.trim(),
+        receiptFooter: document.getElementById('set-receipt-footer').value.trim() || 'Thank you for shopping at Lakmal Booshop!'
+      };
+      await dbSave('settings', data, 'shop_config');
+      closeModal('modal-settings');
+      showToast('Settings saved!');
+    }
+
+    window.exportBackupJSON = () => {
+      const backup = {
+        exportedAt: Date.now(),
+        settings: state.settings,
+        products: state.products,
+        customers: state.customers,
+        bills: state.bills,
+        transactions: state.transactions
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `LakmalBooshop_Backup_${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exported!');
+    };
+
+    window.importBackupJSON = (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.settings) await dbSave('settings', data.settings, 'shop_config');
+          for (const p of (data.products || [])) await dbSave('products', p, p.id);
+          for (const c of (data.customers || [])) await dbSave('customers', c, c.id);
+          for (const b of (data.bills || [])) await dbSave('bills', b, b.id);
+          for (const t of (data.transactions || [])) await dbSave('transactions', t, t.id);
+          closeModal('modal-settings');
+          showToast('Backup restored successfully!');
+        } catch (err) {
+          showToast('Invalid backup file', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    };
+
+    window.confirmClearAllData = () => {
+      showConfirm('Clear ALL Data?', 'This will permanently delete all products, customers, bills, and accounts.', async () => {
+        for (const p of [...state.products]) await dbDelete('products', p.id);
+        for (const c of [...state.customers]) await dbDelete('customers', c.id);
+        for (const b of [...state.bills]) await dbDelete('bills', b.id);
+        for (const t of [...state.transactions]) await dbDelete('transactions', t.id);
+        closeModal('modal-settings');
+        showToast('All data cleared!');
+      });
+    };
+
+    window.loadSampleData = async () => {
+      const now = Date.now();
+      const samples = [
+        { name: 'Atlas CR Book 120pg (Single)', sku: 'BK-120', category: 'Books', costPrice: 185, sellingPrice: 230, stock: 45, lowStockAlert: 10 },
+        { name: 'Atlas CR Book 160pg (Single)', sku: 'BK-160', category: 'Books', costPrice: 240, sellingPrice: 290, stock: 30, lowStockAlert: 8 },
+        { name: 'Promate Drawing Book 40pg', sku: 'DR-040', category: 'Books', costPrice: 140, sellingPrice: 180, stock: 22, lowStockAlert: 6 },
+        { name: 'Atlas Chooty Blue Pen', sku: 'PN-BLU', category: 'Pens', costPrice: 22, sellingPrice: 30, stock: 120, lowStockAlert: 20 },
+        { name: 'Atlas Chooty Black Pen', sku: 'PN-BLK', category: 'Pens', costPrice: 22, sellingPrice: 30, stock: 85, lowStockAlert: 20 },
+        { name: 'Double A A4 Bundle (500)', sku: 'PP-A4', category: 'Paper', costPrice: 1950, sellingPrice: 2350, stock: 10, lowStockAlert: 4 },
+        { name: 'Maped Eraser & Sharpener', sku: 'ST-01', category: 'Stationery', costPrice: 110, sellingPrice: 150, stock: 4, lowStockAlert: 5 }
+      ];
+      for (const item of samples) await dbSave('products', item);
+
+      await dbSave('customers', {
+        name: 'Kamal Perera', phone: '0772345678', address: 'Colombo Rd', notes: 'Regular parent',
+        balance: 850, totalPurchases: 2350, totalPaid: 1500,
+        ledger: [
+          { type: 'bill', billNo: 'LB-998', amount: 2350, paid: 1000, due: 1350, runningBalance: 1350, note: 'Bill LB-998 (Partial)', date: now - 86400000 },
+          { type: 'settlement', amount: 500, method: 'Cash', note: 'Part payment', runningBalance: 850, date: now - 3600000 }
+        ],
+        updatedAt: now
+      });
+
+      await dbSave('transactions', {
+        type: 'expense', title: 'Electricity Bill', category: 'Electricity/Water',
+        amount: 1850, note: 'Monthly shop bill', createdAt: now - 7200000, auto: false
+      });
+      await dbSave('transactions', {
+        type: 'income', title: 'Photocopy & Printouts', category: 'Photocopy/Printouts',
+        amount: 1250, note: 'Daily counter income', createdAt: now - 1800000, auto: false
+      });
+
+      closeModal('modal-settings');
+      showToast('Sample Sri Lankan bookshop data loaded!');
+    };
+
+    // Boot Application
+    (async function bootApp() {
+      applyTheme(getCurrentTheme());
+      setupPWASupport();
+      loadLocalState();
+      renderAll();
+
+      const savedFbStr = localStorage.getItem(LS_KEYS.fbConfig);
+      if (savedFbStr === 'DISABLED') {
+        updateSyncBadge();
+        return;
+      }
+      const configToUse = savedFbStr ? JSON.parse(savedFbStr) : DEFAULT_FIREBASE_CONFIG;
+      if (configToUse) {
+        await initCloudSync(configToUse);
+      } else {
+        updateSyncBadge();
+      }
+    })();
+  </script>
+</body>
+</html>
