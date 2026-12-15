@@ -310,7 +310,84 @@
         <div id="bills-list" class="space-y-2.5"></div>
       </section>
 
-      <!-- ==================== TAB 5: ACCOUNTS & REPORTS ==================== -->
+      <!-- ==================== TAB 5: BUSINESS LOANS & LEASING ==================== -->
+      <section id="tab-bizloans" class="tab-section hidden space-y-3">
+        <!-- Executive Debt Summary Card -->
+        <div class="bg-gradient-to-br from-card to-[#1e1b14] border border-gold/30 rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] text-gray-400 font-semibold uppercase tracking-wider">Remaining Loan Liability</p>
+              <h2 id="bl-total-remaining" class="text-2xl font-extrabold text-crimsonAcc mt-0.5">Rs. 0.00</h2>
+              <p id="bl-summary-sub" class="text-[11px] text-gray-400 mt-0.5">0 Active Loans • Paid: Rs. 0.00</p>
+            </div>
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button onclick="openBizLoanFormModal()" class="px-3.5 py-2 rounded-xl gold-gradient text-obsidian font-bold text-xs shadow-lg active:scale-95 transition">
+                <i class="fa-solid fa-plus mr-1"></i> Add Loan
+              </button>
+              <button onclick="printAllLoansPortfolioStatement()" class="px-3 py-1.5 rounded-xl bg-obsidian border border-gold/40 text-goldBright font-bold text-[10px] active:scale-95 transition">
+                <i class="fa-solid fa-building-columns mr-1"></i> Bank Report
+              </button>
+            </div>
+          </div>
+
+          <!-- Overall Payoff Progress Bar -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-[10px] font-semibold">
+              <span class="text-gray-400">Overall Repayment Progress</span>
+              <span id="bl-overall-pct" class="text-goldBright">0% Paid</span>
+            </div>
+            <div class="w-full h-2 bg-obsidian rounded-full overflow-hidden border border-borderDark">
+              <div id="bl-overall-bar" class="h-full bg-emeraldAcc transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Executive KPI Row -->
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <div class="bg-obsidian/80 border border-borderDark rounded-xl p-2">
+              <p class="text-[9px] text-gray-400 uppercase font-semibold">Next 30d Due</p>
+              <p id="bl-30d-cashflow" class="text-xs font-extrabold text-goldBright mt-0.5 truncate">Rs. 0</p>
+            </div>
+            <div class="bg-obsidian/80 border border-borderDark rounded-xl p-2">
+              <p class="text-[9px] text-gray-400 uppercase font-semibold">Total Interest</p>
+              <p id="bl-total-interest-kpi" class="text-xs font-extrabold text-amberAcc mt-0.5 truncate">Rs. 0</p>
+            </div>
+            <div class="bg-obsidian/80 border border-borderDark rounded-xl p-2">
+              <p class="text-[9px] text-gray-400 uppercase font-semibold">Due Alerts</p>
+              <p id="bl-due-alert-count" class="text-xs font-extrabold text-emeraldAcc mt-0.5 truncate">All Clear</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Sort Controls -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+            <input id="bl-search" type="text" placeholder="Search bank, lender, loan, A/C #..." oninput="renderBizLoans()"
+              class="w-full bg-card border border-borderDark rounded-xl pl-9 pr-3 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-gold" />
+          </div>
+          <select id="bl-sort" onchange="renderBizLoans()" class="bg-card border border-borderDark rounded-xl px-2.5 py-2.5 text-xs font-semibold text-gray-200 focus:outline-none focus:border-gold shrink-0">
+            <option value="due">Sort: Next Due</option>
+            <option value="balance">Sort: Highest Bal</option>
+            <option value="rate">Sort: Highest Int</option>
+          </select>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button id="bl-filter-all" onclick="setBizLoanFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-gold text-obsidian transition shrink-0">All</button>
+          <button id="bl-filter-active" onclick="setBizLoanFilter('active')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition shrink-0">Active</button>
+          <button id="bl-filter-due" onclick="setBizLoanFilter('due')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition shrink-0">Due / Overdue</button>
+          <button id="bl-filter-daily" onclick="setBizLoanFilter('daily')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition shrink-0">Daily</button>
+          <button id="bl-filter-weekly" onclick="setBizLoanFilter('weekly')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition shrink-0">Weekly</button>
+          <button id="bl-filter-monthly" onclick="setBizLoanFilter('monthly')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition shrink-0">Monthly</button>
+          <button id="bl-filter-settled" onclick="setBizLoanFilter('settled')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition shrink-0">Settled</button>
+        </div>
+
+        <!-- Business Loans List -->
+        <div id="bizloans-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== TAB 6: ACCOUNTS & REPORTS ==================== -->
       <section id="tab-accounts" class="tab-section hidden space-y-3">
         <!-- Date Range Filter Pills -->
         <div class="flex items-center justify-between gap-2">
@@ -358,7 +435,7 @@
           <div class="bg-card border border-borderDark rounded-2xl p-3">
             <p class="text-[10px] text-gray-400 font-medium">Total Expenses</p>
             <p id="acc-total-expenses" class="text-sm font-extrabold text-crimsonAcc mt-0.5">Rs. 0.00</p>
-            <p class="text-[10px] text-gray-500 mt-0.5">Operational & Stock</p>
+            <p class="text-[10px] text-gray-500 mt-0.5">Operational, Stock & Loans</p>
           </div>
           <div class="bg-card border border-borderDark rounded-2xl p-3">
             <p class="text-[10px] text-gray-400 font-medium">Gross Profit</p>
@@ -429,26 +506,30 @@
 
     <!-- FIXED BOTTOM NAVIGATION -->
     <nav class="fixed bottom-0 left-0 right-0 z-30 bg-obsidian/95 backdrop-blur-md border-t border-borderDark safe-bottom">
-      <div class="max-w-2xl mx-auto grid grid-cols-5 h-16">
+      <div class="max-w-2xl mx-auto grid grid-cols-6 h-16">
         <button onclick="switchTab('pos')" id="nav-pos" class="nav-btn flex flex-col items-center justify-center gap-1 text-gold transition">
-          <i class="fa-solid fa-cash-register text-lg"></i>
-          <span class="text-[10px] font-semibold">POS</span>
+          <i class="fa-solid fa-cash-register text-base"></i>
+          <span class="text-[9px] sm:text-[10px] font-semibold">POS</span>
         </button>
         <button onclick="switchTab('customers')" id="nav-customers" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-500 transition">
-          <i class="fa-solid fa-users text-lg"></i>
-          <span class="text-[10px] font-semibold">Customers</span>
+          <i class="fa-solid fa-users text-base"></i>
+          <span class="text-[9px] sm:text-[10px] font-semibold">Clients</span>
         </button>
         <button onclick="switchTab('stock')" id="nav-stock" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-500 transition">
-          <i class="fa-solid fa-boxes-stacked text-lg"></i>
-          <span class="text-[10px] font-semibold">Stock</span>
+          <i class="fa-solid fa-boxes-stacked text-base"></i>
+          <span class="text-[9px] sm:text-[10px] font-semibold">Stock</span>
         </button>
         <button onclick="switchTab('bills')" id="nav-bills" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-500 transition">
-          <i class="fa-solid fa-receipt text-lg"></i>
-          <span class="text-[10px] font-semibold">Bills</span>
+          <i class="fa-solid fa-receipt text-base"></i>
+          <span class="text-[9px] sm:text-[10px] font-semibold">Bills</span>
+        </button>
+        <button onclick="switchTab('bizloans')" id="nav-bizloans" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-500 transition">
+          <i class="fa-solid fa-landmark text-base"></i>
+          <span class="text-[9px] sm:text-[10px] font-semibold">Loans</span>
         </button>
         <button onclick="switchTab('accounts')" id="nav-accounts" class="nav-btn flex flex-col items-center justify-center gap-1 text-gray-500 transition">
-          <i class="fa-solid fa-chart-pie text-lg"></i>
-          <span class="text-[10px] font-semibold">Reports</span>
+          <i class="fa-solid fa-chart-pie text-base"></i>
+          <span class="text-[9px] sm:text-[10px] font-semibold">Reports</span>
         </button>
       </div>
     </nav>
@@ -1073,6 +1154,372 @@
     </div>
   </div>
 
+  <!-- 11. ADD / EDIT BUSINESS LOAN MODAL -->
+  <div id="modal-bizloan-form" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between">
+        <h3 id="blform-title" class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-landmark text-gold"></i> Add Business Loan / Lease
+        </h3>
+        <button onclick="closeModal('modal-bizloan-form')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 flex-1">
+        <input type="hidden" id="blform-id" />
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Bank / Lender *</label>
+            <input id="blform-lender" type="text" placeholder="e.g. Commercial Bank / LOLC" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Facility Type</label>
+            <select id="blform-type" class="w-full bg-obsidian border border-borderDark rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold">
+              <option value="Bank Loan">Bank Term Loan</option>
+              <option value="Leasing">Vehicle / Asset Leasing</option>
+              <option value="Microfinance">Microfinance / Daily-Weekly</option>
+              <option value="Supplier Credit">Supplier Credit Line</option>
+              <option value="Pawning / Gold">Gold / Pawning Loan</option>
+              <option value="Personal / Private">Personal / Private Loan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Loan Title / Purpose *</label>
+            <input id="blform-name" type="text" placeholder="e.g. Shop Expansion / Copier Lease" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Account / Lease #</label>
+            <input id="blform-accno" type="text" placeholder="Optional Ref #" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Lender / Officer Phone</label>
+            <input id="blform-phone" type="tel" placeholder="0771234567 (Optional)" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Loan Start Date</label>
+            <input id="blform-start-date" type="date" class="w-full bg-obsidian border border-borderDark rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <!-- Principal & Flexible Interest Mode Engine -->
+        <div class="bg-obsidian border border-gold/30 rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-goldBright">
+              <i class="fa-solid fa-calculator mr-1"></i> Interest & Repayment Engine
+            </span>
+            <span id="blform-rate-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-gold/15 text-goldBright">Fixed Rs.</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Principal Amount (Rs.) *</label>
+              <input id="blform-principal" type="number" min="1" oninput="calcBizLoanPreview()" placeholder="500000" class="w-full bg-card border border-borderDark rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Interest Calculation Mode</label>
+              <select id="blform-int-mode" onchange="onInterestModeChange()" class="w-full bg-card border border-borderDark rounded-xl px-2 py-2 text-xs font-bold text-goldBright focus:outline-none focus:border-gold">
+                <option value="fixed">Normal / Fixed Amount (Rs.)</option>
+                <option value="flat_pa">Flat Rate (% per Year / p.a.)</option>
+                <option value="flat_pm">Flat Rate (% per Month)</option>
+                <option value="reducing_pa">Reducing Balance (% p.a. Bank EMI)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label id="blform-int-label" class="text-[10px] text-gray-400 block mb-1">Total Interest Amount (Rs.)</label>
+              <input id="blform-int-value" type="number" min="0" step="0.01" oninput="calcBizLoanPreview()" placeholder="0" class="w-full bg-card border border-borderDark rounded-xl px-3 py-2 text-sm font-bold text-amberAcc focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Repayment Frequency *</label>
+              <select id="blform-freq" onchange="onBizLoanFreqChange()" class="w-full bg-card border border-borderDark rounded-xl px-2 py-2 text-xs font-bold text-white focus:outline-none focus:border-gold">
+                <option value="Monthly">Monthly</option>
+                <option value="Weekly">Weekly (Every 7 Days)</option>
+                <option value="Bi-Weekly">Bi-Weekly (Every 14 Days)</option>
+                <option value="Daily">Daily (All 7 Days)</option>
+                <option value="Daily (No Sun)">Daily (Skip Sundays)</option>
+                <option value="Quarterly">Quarterly (Every 3 Months)</option>
+                <option value="Custom">Custom Interval (Days)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="blform-custom-days-wrap" class="hidden">
+            <label class="text-[10px] text-goldBright block mb-1">Repeat Every How Many Days? *</label>
+            <input id="blform-custom-days" type="number" min="1" value="10" oninput="calcBizLoanPreview()" class="w-full bg-card border border-gold/40 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-gold" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Total Terms *</label>
+              <input id="blform-terms" type="number" min="1" value="12" oninput="calcBizLoanPreview()" class="w-full bg-card border border-borderDark rounded-xl px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Already Paid #</label>
+              <input id="blform-paid-terms" type="number" min="0" value="0" oninput="calcBizLoanPreview()" class="w-full bg-card border border-borderDark rounded-xl px-2.5 py-2 text-xs font-bold text-emeraldAcc focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Doc / Admin Fee</label>
+              <input id="blform-proc-fee" type="number" min="0" value="0" oninput="calcBizLoanPreview()" placeholder="0" class="w-full bg-card border border-borderDark rounded-xl px-2.5 py-2 text-xs font-bold text-gray-300 focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Installment / EMI (Rs.) *</label>
+              <input id="blform-emi" type="number" min="1" step="0.01" oninput="calcBizLoanPreview(true)" class="w-full bg-card border border-borderDark rounded-xl px-3 py-2 text-sm font-extrabold text-goldBright focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Next Due Date *</label>
+              <input id="blform-next-due" type="date" class="w-full bg-card border border-borderDark rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Calculation Breakdown -->
+        <div class="bg-obsidian border border-borderDark rounded-xl p-3 text-xs space-y-1">
+          <div class="flex justify-between"><span class="text-gray-400">Calculated Total Interest:</span><b id="blprev-interest" class="text-amberAcc">Rs. 0.00 (0%)</b></div>
+          <div class="flex justify-between"><span class="text-gray-400">Total Payable (Principal + Int):</span><b id="blprev-total" class="text-white">Rs. 0.00</b></div>
+          <div class="flex justify-between border-t border-borderDark pt-1 mt-1"><span class="text-gray-400">Remaining Balance Now:</span><b id="blprev-remaining" class="text-crimsonAcc">Rs. 0.00</b></div>
+        </div>
+
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Collateral / Guarantor / Standing Order Notes</label>
+          <input id="blform-notes" type="text" placeholder="e.g. Standing order on 15th / Equipment Lease" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-borderDark flex gap-2.5">
+        <button id="blform-delete-btn" onclick="deleteCurrentBizLoan()" class="hidden px-4 py-3 rounded-xl bg-crimsonAcc/15 border border-crimsonAcc/30 text-crimsonAcc font-bold text-xs">Delete</button>
+        <button onclick="saveBizLoanForm()" class="flex-1 py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-sm">Save Loan Facility</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12. BUSINESS LOAN DETAIL, AMORTIZATION SCHEDULE & VARIABLE RATE MODAL -->
+  <div id="modal-bizloan-detail" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h3 id="bldet-name" class="text-base font-bold text-white truncate">Loan Title</h3>
+            <span id="bldet-type-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold/15 text-goldBright shrink-0">Bank Loan</span>
+          </div>
+          <p id="bldet-meta" class="text-[11px] text-gray-400 truncate mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="bldet-call-btn" onclick="callLoanLender()" title="Call Lender" class="hidden w-8 h-8 rounded-lg bg-obsidian border border-borderDark text-emeraldAcc text-xs flex items-center justify-center"><i class="fa-solid fa-phone"></i></button>
+          <button onclick="shareBizLoanWhatsApp()" title="Share WhatsApp Summary" class="w-8 h-8 rounded-lg bg-obsidian border border-borderDark text-emeraldAcc text-xs flex items-center justify-center"><i class="fa-brands fa-whatsapp"></i></button>
+          <button onclick="printBizLoanSchedule()" title="Print / PDF Bank Statement" class="w-8 h-8 rounded-lg bg-obsidian border border-borderDark text-blue-400 text-xs flex items-center justify-center"><i class="fa-solid fa-print"></i></button>
+          <button onclick="exportBizLoanCSV()" title="Export CSV Ledger" class="w-8 h-8 rounded-lg bg-obsidian border border-borderDark text-emeraldAcc text-xs flex items-center justify-center"><i class="fa-solid fa-file-csv"></i></button>
+          <button onclick="editActiveBizLoan()" title="Edit Loan" class="w-8 h-8 rounded-lg bg-obsidian border border-borderDark text-gold text-xs flex items-center justify-center"><i class="fa-solid fa-pen"></i></button>
+          <button onclick="closeModal('modal-bizloan-detail')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <!-- 3-Tab Sub-Navigation inside Loan Detail -->
+      <div class="px-4 pt-3 pb-2 bg-obsidian/50 border-b border-borderDark grid grid-cols-3 gap-1.5">
+        <button id="bldet-tab-pay" onclick="switchBizLoanDetailTab('pay')" class="py-2 rounded-xl text-xs font-extrabold bg-gold text-obsidian transition">Pay & Overview</button>
+        <button id="bldet-tab-schedule" onclick="switchBizLoanDetailTab('schedule')" class="py-2 rounded-xl text-xs font-bold bg-obsidian border border-borderDark text-gray-400 transition">Schedule Table</button>
+        <button id="bldet-tab-history" onclick="switchBizLoanDetailTab('history')" class="py-2 rounded-xl text-xs font-bold bg-obsidian border border-borderDark text-gray-400 transition">History & Rates</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 flex-1">
+        <!-- SUB-TAB A: PAY & OVERVIEW -->
+        <div id="bldet-pane-pay" class="space-y-3.5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="bg-obsidian border border-borderDark rounded-xl p-2.5 text-center">
+              <p class="text-[9px] text-gray-400 uppercase">Principal</p>
+              <p id="bldet-principal" class="text-xs font-bold text-white mt-0.5">Rs. 0</p>
+            </div>
+            <div class="bg-obsidian border border-borderDark rounded-xl p-2.5 text-center">
+              <p class="text-[9px] text-gray-400 uppercase">Total Interest</p>
+              <p id="bldet-interest" class="text-xs font-bold text-amberAcc mt-0.5">Rs. 0</p>
+            </div>
+            <div class="bg-obsidian border border-borderDark rounded-xl p-2.5 text-center">
+              <p class="text-[9px] text-gray-400 uppercase">Paid So Far</p>
+              <p id="bldet-paid" class="text-xs font-bold text-emeraldAcc mt-0.5">Rs. 0</p>
+            </div>
+            <div class="bg-obsidian border border-crimsonAcc/40 rounded-xl p-2.5 text-center">
+              <p class="text-[9px] text-crimsonAcc uppercase font-semibold">Remaining</p>
+              <p id="bldet-remaining" class="text-xs font-extrabold text-crimsonAcc mt-0.5">Rs. 0</p>
+            </div>
+          </div>
+
+          <!-- Progress + Interest Mode Info + Variable Rate Trigger -->
+          <div class="bg-obsidian border border-borderDark rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-gray-400">Terms: <b id="bldet-terms-text" class="text-white">0 / 12</b></span>
+              <span class="text-gray-400">Next Due: <b id="bldet-due-text" class="text-goldBright">-</b></span>
+            </div>
+            <div class="w-full h-2.5 bg-card rounded-full overflow-hidden border border-borderDark">
+              <div id="bldet-progress-bar" class="h-full bg-emeraldAcc transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-borderDark/70 text-[10px]">
+              <span id="bldet-rate-info" class="text-gray-300 font-semibold">Fixed Rs. • Monthly</span>
+              <button id="bldet-btn-var-rate" onclick="toggleVariableRateBox()" class="font-extrabold text-goldBright hover:underline">
+                <i class="fa-solid fa-percent mr-1"></i> Adjust Rate / Restructure
+              </button>
+            </div>
+
+            <!-- Variable Interest Rate Adjustment Panel -->
+            <div id="bldet-var-rate-box" class="hidden pt-2.5 mt-2 border-t border-gold/30 space-y-2.5">
+              <p class="text-[11px] font-bold text-goldBright">
+                <i class="fa-solid fa-arrows-rotate mr-1"></i> Variable Interest Rate Adjustment (Remaining Terms)
+              </p>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[10px] text-gray-400 block mb-1">New Rate Mode</label>
+                  <select id="blvar-mode" onchange="previewVariableRateChange()" class="w-full bg-card border border-borderDark rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-gold">
+                    <option value="reducing_pa">Reducing (% p.a.)</option>
+                    <option value="flat_pa">Flat (% p.a.)</option>
+                    <option value="flat_pm">Flat (% / Month)</option>
+                    <option value="fixed">Extra / Adj. Interest (Rs.)</option>
+                  </select>
+                </div>
+                <div>
+                  <label id="blvar-val-lbl" class="text-[10px] text-gray-400 block mb-1">New Rate (%) *</label>
+                  <input id="blvar-val" type="number" step="0.01" oninput="previewVariableRateChange()" placeholder="e.g. 12.5" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-xs font-bold text-amberAcc focus:outline-none focus:border-gold" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[10px] text-gray-400 block mb-1">Remaining Terms</label>
+                  <input id="blvar-rem-terms" type="number" min="1" oninput="previewVariableRateChange()" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-gold" />
+                </div>
+                <div>
+                  <label class="text-[10px] text-gray-400 block mb-1">Reason / Bank Notice</label>
+                  <input id="blvar-reason" type="text" placeholder="e.g. AWPLR Revision" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-gold" />
+                </div>
+              </div>
+              <div class="bg-card border border-borderDark rounded-lg p-2 flex items-center justify-between text-[11px]">
+                <span class="text-gray-400">New Estimated EMI:</span>
+                <b id="blvar-preview-emi" class="text-goldBright">Rs. 0.00</b>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="toggleVariableRateBox()" class="flex-1 py-2 rounded-lg bg-card text-gray-400 text-[11px] font-bold">Cancel</button>
+                <button type="button" onclick="applyVariableRateChange()" class="flex-1 py-2 rounded-lg gold-gradient text-obsidian text-[11px] font-extrabold">Apply New Rate</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Record Installment / Payment Form -->
+          <div id="bldet-pay-box" class="bg-obsidian border border-gold/40 rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-bold text-gold flex items-center gap-1.5">
+                <i class="fa-solid fa-money-check-dollar"></i> Record Installment / Settlement
+              </h4>
+              <button type="button" onclick="fillFullLoanPayoff()" class="text-[10px] font-bold text-emeraldAcc hover:underline">Pay Full Balance</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] text-gray-400 block mb-1">Amount Paid (Rs.) *</label>
+                <input id="bldet-pay-amount" type="number" min="1" step="0.01" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-2 text-xs font-extrabold text-goldBright focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="text-[10px] text-gray-400 block mb-1">Payment Type</label>
+                <select id="bldet-pay-kind" class="w-full bg-card border border-borderDark rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-gold">
+                  <option value="Regular Installment">Regular Installment (EMI)</option>
+                  <option value="Partial Installment">Partial Installment</option>
+                  <option value="Interest Only">Interest-Only Payment</option>
+                  <option value="Extra Principal">Extra / Early Settlement</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] text-gray-400 block mb-1">Late Fee / Penalty (Rs.)</label>
+                <input id="bldet-pay-penalty" type="number" min="0" step="0.01" value="0" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-xs font-bold text-crimsonAcc focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="text-[10px] text-gray-400 block mb-1">Interest Rebate / Disc (Rs.)</label>
+                <input id="bldet-pay-rebate" type="number" min="0" step="0.01" value="0" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-1.5 text-xs font-bold text-emeraldAcc focus:outline-none focus:border-gold" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] text-gray-400 block mb-1">Method</label>
+                <select id="bldet-pay-method" class="w-full bg-card border border-borderDark rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-gold">
+                  <option value="Bank Transfer">Bank / Standing Order</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Cheque">Cheque</option>
+                  <option value="Collector">Daily/Weekly Collector</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] text-gray-400 block mb-1">Payment Date</label>
+                <input id="bldet-pay-date" type="date" class="w-full bg-card border border-borderDark rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+              </div>
+            </div>
+
+            <input id="bldet-pay-note" type="text" placeholder="Receipt / Collector / Ref # (Optional)" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+
+            <label class="flex items-center gap-2 text-[11px] text-gray-300 cursor-pointer">
+              <input id="bldet-log-expense" type="checkbox" checked class="accent-gold" />
+              <span>Auto-record payment in Financial Reports (Expense Ledger)</span>
+            </label>
+
+            <button onclick="recordBizLoanPayment()" class="w-full py-2.5 rounded-xl bg-emeraldAcc text-obsidian font-extrabold text-xs active:scale-95 transition">
+              Record Loan Payment & Advance Schedule
+            </button>
+          </div>
+
+          <!-- Bank Statement Quick CTA -->
+          <button onclick="printBizLoanSchedule()" class="w-full py-2.5 rounded-xl bg-obsidian border border-blue-500/40 text-blue-400 font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition">
+            <i class="fa-solid fa-building-columns"></i> Generate Bank-Ready Statement & Ledger (PDF / Print)
+          </button>
+        </div>
+
+        <!-- SUB-TAB B: FULL AMORTIZATION SCHEDULE TABLE -->
+        <div id="bldet-pane-schedule" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] text-gray-400">Installment-by-installment breakdown</p>
+            <button onclick="printBizLoanSchedule()" class="text-[11px] font-bold text-goldBright hover:underline">
+              <i class="fa-solid fa-print mr-1"></i> Print Schedule
+            </button>
+          </div>
+          <div class="bg-obsidian border border-borderDark rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-[11px]">
+                <thead class="bg-card text-gray-400 border-b border-borderDark">
+                  <tr>
+                    <th class="py-2 px-2.5 text-left">#</th>
+                    <th class="py-2 px-2 text-left">Due Date</th>
+                    <th class="py-2 px-2 text-right">Installment</th>
+                    <th class="py-2 px-2 text-right">Balance</th>
+                    <th class="py-2 px-2.5 text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="bldet-schedule-tbody" class="divide-y divide-borderDark/60"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB C: PAYMENT LEDGER & RATE AUDIT HISTORY -->
+        <div id="bldet-pane-history" class="hidden space-y-3">
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Repayment Ledger</h4>
+            <div id="bldet-history-list" class="space-y-2"></div>
+          </div>
+          <div id="bldet-rate-audit-wrap" class="hidden pt-2 border-t border-borderDark">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-gold mb-2">Interest Rate Revision Log</h4>
+            <div id="bldet-rate-audit-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- CUSTOM CONFIRM MODAL -->
   <div id="modal-confirm" class="modal-backdrop fixed inset-0 z-[60] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-card border border-borderDark rounded-2xl w-full max-w-xs p-5 space-y-4 text-center">
@@ -1115,6 +1562,7 @@
       customers: 'lb_pos_customers_v2',
       bills: 'lb_pos_bills_v2',
       transactions: 'lb_pos_transactions_v2',
+      bizLoans: 'lb_pos_bizloans_v2',
       settings: 'lb_pos_settings_v2',
       fbConfig: 'lb_pos_firebase_config_v2',
       workspaceId: 'lb_pos_workspace_id_v2',
@@ -1122,13 +1570,16 @@
     };
 
     const DEFAULT_QUICK_SERVICES = [
-      { id: 'svc_pc_bw', name: 'Photocopy (B&W)', icon: 'fa-copy', price: 15, cost: 5 },
-      { id: 'svc_pc_col', name: 'Photocopy (Color)', icon: 'fa-copy', price: 50, cost: 18 },
-      { id: 'svc_pr_bw', name: 'Printout (B&W)', icon: 'fa-print', price: 25, cost: 8 },
-      { id: 'svc_pr_col', name: 'Printout (Color)', icon: 'fa-palette', price: 75, cost: 25 },
-      { id: 'svc_lam', name: 'Laminating (A4)', icon: 'fa-layer-group', price: 100, cost: 30 },
-      { id: 'svc_bind', name: 'Spiral Binding', icon: 'fa-book', price: 200, cost: 60 }
+      { id: 'svc_bw_copy', name: 'B&W Photocopy', icon: 'fa-copy', price: 15, cost: 5 },
+      { id: 'svc_col_copy', name: 'Color Photocopy', icon: 'fa-palette', price: 60, cost: 20 },
+      { id: 'svc_bw_print', name: 'B&W Printout', icon: 'fa-print', price: 25, cost: 8 },
+      { id: 'svc_col_print', name: 'Color Printout', icon: 'fa-file-image', price: 80, cost: 25 },
+      { id: 'svc_laminate', name: 'Laminating (A4)', icon: 'fa-layer-group', price: 120, cost: 40 },
+      { id: 'svc_binding', name: 'Spiral Binding', icon: 'fa-book', price: 200, cost: 65 }
     ];
+
+    const EXPENSE_CATEGORIES = ['Stock Purchase', 'Loan & Leasing', 'Shop Rent', 'Electricity/Water', 'Salary', 'Transport', 'Maintenance', 'Other'];
+    const INCOME_CATEGORIES = ['Photocopy/Printouts', 'Commissions', 'Binding/Laminating', 'Misc Income'];
 
     let db = null;
     let isCloudConnected = false;
@@ -1136,14 +1587,12 @@
     let deferredInstallPrompt = null;
     let accountsChart = null;
 
-    const EXPENSE_CATEGORIES = ['Stock Purchase', 'Shop Rent', 'Electricity/Water', 'Salary', 'Transport', 'Maintenance', 'Other'];
-    const INCOME_CATEGORIES = ['Photocopy/Printouts', 'Commissions', 'Binding/Laminating', 'Misc Income'];
-
     const state = {
       products: [],
       customers: [],
       bills: [],
       transactions: [],
+      bizLoans: [],
       settings: {
         shopName: 'Lakmal Booshop',
         shopPhone: '077-1234567',
@@ -1159,122 +1608,20 @@
       customerFilter: 'all',
       stockFilter: 'all',
       billFilter: 'all',
+      bizLoanFilter: 'all',
       accountPeriod: 'today',
       ledgerTab: 'all',
       chartMode: 'bar',
       txType: 'expense',
       activeReceiptBillId: null,
-      activeCustomerId: null
-    };
-
-    // ==================== PWA SERVICE WORKER, MANIFEST & ICON GENERATOR ====================
-    function setupPWASupport() {
-      // Register sw.js for GitHub Pages / PWABuilder Offline Support
-      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-        navigator.serviceWorker.register('./sw.js')
-          .then(() => console.log('Lakmal POS Service Worker active'))
-          .catch(err => console.warn('SW registration note:', err));
-      }
-
-      // Fallback inline manifest ONLY when opened as a local file:// or sandboxed preview
-      if (window.location.protocol === 'file:' || window.location.protocol === 'about:' || window.location.protocol === 'blob:') {
-        try {
-          const iconData = generateAppIconDataURL(512);
-          const manifest = {
-            name: 'Lakmal Booshop POS',
-            short_name: 'Lakmal POS',
-            start_url: window.location.href,
-            display: 'standalone',
-            background_color: '#0b0e14',
-            theme_color: '#0b0e14',
-            icons: [{ src: iconData, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
-          };
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          document.getElementById('pwa-manifest-link').setAttribute('href', URL.createObjectURL(blob));
-        } catch (e) {}
-      }
-    }
-
-    function generateAppIconDataURL(size) {
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-
-      // Deep Obsidian Background
-      ctx.fillStyle = '#0b0e14';
-      ctx.fillRect(0, 0, size, size);
-
-      // Gold Gradient Frame
-      const pad = size * 0.06;
-      const r = size * 0.18;
-      const grad = ctx.createLinearGradient(0, 0, size, size);
-      grad.addColorStop(0, '#d4af37');
-      grad.addColorStop(1, '#f5b942');
-
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = Math.max(4, size * 0.032);
-      ctx.beginPath();
-      if (ctx.roundRect) {
-        ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, r);
-      } else {
-        ctx.rect(pad, pad, size - pad * 2, size - pad * 2);
-      }
-      ctx.stroke();
-
-      // Gold "LB" Monogram
-      ctx.fillStyle = grad;
-      ctx.font = `900 ${Math.round(size * 0.42)}px Inter, Arial, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('LB', size / 2, size * 0.46);
-
-      // Crisp Subtitle
-      ctx.fillStyle = '#e5e7eb';
-      ctx.font = `700 ${Math.round(size * 0.095)}px Inter, Arial, sans-serif`;
-      ctx.fillText('BOOSHOP POS', size / 2, size * 0.77);
-
-      return canvas.toDataURL('image/png');
-    }
-
-    window.downloadPWAIcons = () => {
-      [192, 512].forEach((sz, idx) => {
-        setTimeout(() => {
-          const link = document.createElement('a');
-          link.href = generateAppIconDataURL(sz);
-          link.download = `icon-${sz}.png`;
-          link.click();
-        }, idx * 400);
-      });
-      showToast('Downloading icon-192.png & icon-512.png for GitHub!');
-    };
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const hdrBtn = document.getElementById('header-install-btn');
-      if (hdrBtn) {
-        hdrBtn.classList.remove('hidden');
-        hdrBtn.classList.add('inline-flex');
-      }
-    });
-
-    window.triggerPWAInstall = async () => {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const { outcome } = await deferredInstallPrompt.userChoice;
-        if (outcome === 'accepted') {
-          showToast('Installing Lakmal Booshop POS...');
-          document.getElementById('header-install-btn').classList.add('hidden');
-        }
-        deferredInstallPrompt = null;
-      } else {
-        showToast('Open Browser Menu (⋮ or Share) → Tap "Install App" / "Add to Home Screen"', 'success');
-      }
+      activeCustomerId: null,
+      activeBizLoanId: null,
+      activeBizLoanDetailTab: 'pay'
     };
 
     // ==================== HELPERS ====================
     const fmtRs = (num) => `Rs. ${Number(num || 0).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const fmtShortRs = (num) => `Rs. ${Math.round(Number(num || 0)).toLocaleString('en-LK')}`;
     const fmtDate = (ts) => {
       const d = new Date(ts || Date.now());
       return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' +
@@ -1301,7 +1648,22 @@
       window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
     }
 
-    // ==================== DARK & WHITE UI THEME MANAGEMENT ====================
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    let confirmCallback = null;
+    function showConfirm(title, msg, onYes) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      confirmCallback = onYes;
+      openModal('modal-confirm');
+    }
+    document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+      closeModal('modal-confirm');
+      if (confirmCallback) confirmCallback();
+    });
+
+    // ==================== THEME SWITCHER (DARK / WHITE UI) ====================
     function getCurrentTheme() {
       return localStorage.getItem(LS_KEYS.theme) === 'light' ? 'light' : 'dark';
     }
@@ -1318,7 +1680,7 @@
       const badge = document.getElementById('settings-theme-badge');
       const btnDark = document.getElementById('theme-btn-dark');
       const btnLight = document.getElementById('theme-btn-light');
-      if (badge) badge.textContent = isLight ? 'White UI' : 'Dark UI';
+      if (badge) badge.textContent = isLight ? 'White UI' : 'Dark Mode';
       if (btnDark && btnLight) {
         btnDark.className = !isLight
           ? 'py-2.5 px-3 rounded-xl border-2 border-gold bg-card text-white font-bold text-xs flex items-center justify-center gap-1.5 transition'
@@ -1332,24 +1694,78 @@
     window.setAppTheme = (theme) => {
       localStorage.setItem(LS_KEYS.theme, theme === 'light' ? 'light' : 'dark');
       applyTheme(theme);
-      renderAccounts();
-      showToast(theme === 'light' ? 'Switched to White (Light) UI' : 'Switched to Dark UI');
+      if (!document.getElementById('tab-accounts').classList.contains('hidden')) renderAccounts();
+      showToast(theme === 'light' ? 'Switched to White UI' : 'Switched to Dark UI');
     };
 
-    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-    let confirmCallback = null;
-    function showConfirm(title, msg, onYes) {
-      document.getElementById('confirm-title').textContent = title;
-      document.getElementById('confirm-msg').textContent = msg;
-      confirmCallback = onYes;
-      openModal('modal-confirm');
+    // ==================== PWA INSTALL & APK ICON GENERATOR ====================
+    function setupPWASupport() {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const btn = document.getElementById('header-install-btn');
+        if (btn) {
+          btn.classList.remove('hidden');
+          btn.classList.add('inline-flex');
+        }
+      });
     }
-    document.getElementById('confirm-yes-btn').addEventListener('click', () => {
-      closeModal('modal-confirm');
-      if (confirmCallback) confirmCallback();
-    });
+
+    window.triggerPWAInstall = async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          const btn = document.getElementById('header-install-btn');
+          if (btn) btn.classList.add('hidden');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        showToast('Open browser menu (⋮ or Share) → Tap "Install app" / "Add to Home Screen"');
+      }
+    };
+
+    function createAppIconDataURL(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0b0e14';
+      ctx.fillRect(0, 0, size, size);
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#d4af37');
+      grad.addColorStop(1, '#f5b942');
+      const pad = size * 0.12;
+      const r = size * 0.2;
+      const w = size - pad * 2;
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, w, w, r);
+      ctx.fill();
+
+      ctx.fillStyle = '#0b0e14';
+      ctx.font = `900 ${Math.round(size * 0.42)}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('LB', size / 2, size / 2 + size * 0.03);
+      return canvas.toDataURL('image/png');
+    }
+
+    window.downloadPWAIcons = () => {
+      [192, 512].forEach((sz, idx) => {
+        setTimeout(() => {
+          const a = document.createElement('a');
+          a.href = createAppIconDataURL(sz);
+          a.download = `icon-${sz}.png`;
+          a.click();
+        }, idx * 350);
+      });
+      showToast('Downloading icon-192.png & icon-512.png...');
+    };
 
     // ==================== LOCAL STORAGE PERSISTENCE ====================
     function loadLocalState() {
@@ -1358,6 +1774,7 @@
         state.customers = JSON.parse(localStorage.getItem(LS_KEYS.customers) || '[]');
         state.bills = JSON.parse(localStorage.getItem(LS_KEYS.bills) || '[]');
         state.transactions = JSON.parse(localStorage.getItem(LS_KEYS.transactions) || '[]');
+        state.bizLoans = JSON.parse(localStorage.getItem(LS_KEYS.bizLoans) || '[]');
         const savedSettings = JSON.parse(localStorage.getItem(LS_KEYS.settings) || 'null');
         if (savedSettings) state.settings = { ...state.settings, ...savedSettings };
         document.getElementById('header-shop-name').textContent = state.settings.shopName || 'Lakmal Booshop';
@@ -1372,89 +1789,63 @@
         localStorage.setItem(LS_KEYS.customers, JSON.stringify(state.customers));
         localStorage.setItem(LS_KEYS.bills, JSON.stringify(state.bills));
         localStorage.setItem(LS_KEYS.transactions, JSON.stringify(state.transactions));
+        localStorage.setItem(LS_KEYS.bizLoans, JSON.stringify(state.bizLoans));
         localStorage.setItem(LS_KEYS.settings, JSON.stringify(state.settings));
       } catch (e) {
         console.error('Local save error:', e);
       }
     }
 
-    // ==================== SYNC STATUS PILL ====================
+    // ==================== FIREBASE CLOUD SYNC ENGINE ====================
+    function getWorkspaceId() {
+      return localStorage.getItem(LS_KEYS.workspaceId) || DEFAULT_WORKSPACE_ID;
+    }
+
     function updateSyncBadge() {
       const emoji = document.getElementById('sync-emoji');
       const text = document.getElementById('sync-text');
       const badge = document.getElementById('settings-cloud-badge');
       const discBtn = document.getElementById('btn-disconnect-cloud');
 
-      if (!isCloudConnected) {
-        emoji.textContent = '⚪';
-        text.textContent = 'Local Only';
-        if (badge) {
-          badge.textContent = 'Local Only';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-gray-700/40 text-gray-300';
-        }
-        if (discBtn) discBtn.classList.add('hidden');
-        return;
-      }
-
-      if (discBtn) discBtn.classList.remove('hidden');
-      if (navigator.onLine) {
-        emoji.textContent = '🟢';
-        text.textContent = 'Cloud Synced';
-        if (badge) {
-          badge.textContent = '🟢 Live Synced';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emeraldAcc/20 text-emeraldAcc';
-        }
+      if (isCloudConnected && navigator.onLine) {
+        if (emoji) emoji.textContent = '🟢';
+        if (text) text.textContent = 'Cloud Synced';
+        if (badge) { badge.textContent = 'Live Connected'; badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emeraldAcc/15 text-emeraldAcc'; }
+        if (discBtn) discBtn.classList.remove('hidden');
+      } else if (isCloudConnected && !navigator.onLine) {
+        if (emoji) emoji.textContent = '🟡';
+        if (text) text.textContent = 'Offline Queue';
+        if (badge) { badge.textContent = 'Offline Mode'; badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amberAcc/15 text-amberAcc'; }
+        if (discBtn) discBtn.classList.remove('hidden');
       } else {
-        emoji.textContent = '🟡';
-        text.textContent = 'Offline (Saved Locally)';
-        if (badge) {
-          badge.textContent = '🟡 Offline Queue';
-          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amberAcc/20 text-amberAcc';
-        }
+        if (emoji) emoji.textContent = '⚪';
+        if (text) text.textContent = 'Local Only';
+        if (badge) { badge.textContent = 'Not Connected'; badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-gray-700/40 text-gray-300'; }
+        if (discBtn) discBtn.classList.add('hidden');
       }
     }
     window.addEventListener('online', updateSyncBadge);
     window.addEventListener('offline', updateSyncBadge);
 
-    // ==================== MULTI-DEVICE FIREBASE REAL-TIME SYNC ====================
-    function getWorkspaceId() {
-      return (localStorage.getItem(LS_KEYS.workspaceId) || DEFAULT_WORKSPACE_ID).trim() || DEFAULT_WORKSPACE_ID;
-    }
-
-    function getWorkspaceRef() {
-      return db.collection('workspaces').doc(getWorkspaceId());
-    }
-
     function clearCloudListeners() {
-      activeUnsubscribers.forEach(unsub => { try { unsub(); } catch (e) {} });
+      activeUnsubscribers.forEach(u => { try { u(); } catch (e) {} });
       activeUnsubscribers = [];
     }
 
-    async function initCloudSync(configObj) {
-      if (!configObj || !configObj.projectId) {
-        isCloudConnected = false;
-        updateSyncBadge();
-        return false;
-      }
+    async function initCloudSync(config) {
       try {
         clearCloudListeners();
         if (!firebase.apps.length) {
-          firebase.initializeApp(configObj);
-        } else {
-          const existing = firebase.app();
-          if (existing.options.projectId !== configObj.projectId) {
-            await existing.delete();
-            firebase.initializeApp(configObj);
-          }
+          firebase.initializeApp(config);
         }
         db = firebase.firestore();
         try {
           await db.enablePersistence({ synchronizeTabs: true });
         } catch (err) {
-          console.warn('Firestore persistence note:', err.code);
+          // Persistence may already be active or unsupported in private tabs
         }
 
-        const ws = getWorkspaceRef();
+        const ws = db.collection('workspaces').doc(getWorkspaceId());
 
         // Real-time listener: Products
         activeUnsubscribers.push(ws.collection('products').onSnapshot(snap => {
@@ -1464,7 +1855,7 @@
           renderStock();
         }, err => console.error('Products sync err:', err)));
 
-        // Real-time listener: Customers
+        // Real-time listener: Customers & Credit
         activeUnsubscribers.push(ws.collection('customers').onSnapshot(snap => {
           state.customers = snap.docs.map(d => ({ id: d.id, ...d.data() }))
             .sort((a, b) => (b.balance || 0) - (a.balance || 0));
@@ -1492,65 +1883,72 @@
           renderAccounts();
         }, err => console.error('Transactions sync err:', err)));
 
+        // Real-time listener: Business Loans & Leasing
+        activeUnsubscribers.push(ws.collection('bizLoans').onSnapshot(snap => {
+          state.bizLoans = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (a.nextDueDate || '9999').localeCompare(b.nextDueDate || '9999'));
+          saveLocalState();
+          renderBizLoans();
+          if (state.activeBizLoanId && !document.getElementById('modal-bizloan-detail').classList.contains('hidden')) {
+            renderBizLoanDetail(state.activeBizLoanId);
+          }
+        }, err => console.error('BizLoans sync err:', err)));
+
         // Real-time listener: Shop Settings
         activeUnsubscribers.push(ws.collection('shopSettings').doc('config').onSnapshot(doc => {
           if (doc.exists) {
             state.settings = { ...state.settings, ...doc.data() };
-            saveLocalState();
             document.getElementById('header-shop-name').textContent = state.settings.shopName || 'Lakmal Booshop';
+            saveLocalState();
             renderQuickServices();
           }
         }, err => console.error('Settings sync err:', err)));
 
         isCloudConnected = true;
         updateSyncBadge();
-        return true;
       } catch (err) {
-        console.error('Firebase connection failed:', err);
+        console.error('Firebase init err:', err);
         isCloudConnected = false;
         updateSyncBadge();
-        showToast('Firebase connection error: ' + err.message, 'error');
-        return false;
       }
     }
 
-    async function connectCloudSync() {
+    function parseFirebaseConfigInput(rawText) {
+      let cleaned = (rawText || '').trim();
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace >= 0 && lastBrace > firstBrace) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      // Convert JS object keys to valid JSON keys if pasted directly from Firebase snippet
+      cleaned = cleaned
+        .replace(/\/\/.*$/gm, '')
+        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+        .replace(/,\s*}/g, '}');
+      return JSON.parse(cleaned);
+    }
+
+    window.connectCloudSync = async () => {
+      const wsId = document.getElementById('set-workspace-id').value.trim().replace(/[^a-zA-Z0-9_-]/g, '') || DEFAULT_WORKSPACE_ID;
       const rawJson = document.getElementById('set-firebase-json').value.trim();
-      const wsId = document.getElementById('set-workspace-id').value.trim() || DEFAULT_WORKSPACE_ID;
-      if (!rawJson) {
-        showToast('Paste your Firebase Config JSON first!', 'error');
-        return;
-      }
+      if (!rawJson) { showToast('Paste your Firebase Config JSON first', 'error'); return; }
       try {
-        const cleaned = rawJson
-          .replace(/\/\/.*$/gm, '')
-          .replace(/const\s+\w+\s*=\s*/, '')
-          .replace(/;\s*$/, '')
-          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-          .replace(/'/g, '"');
-        const cfg = JSON.parse(cleaned);
-        if (!cfg.apiKey || !cfg.projectId) {
-          throw new Error('Missing apiKey or projectId');
-        }
-        localStorage.setItem(LS_KEYS.fbConfig, JSON.stringify(cfg));
+        const cfg = parseFirebaseConfigInput(rawJson);
+        if (!cfg.apiKey || !cfg.projectId) throw new Error('Missing apiKey or projectId');
         localStorage.setItem(LS_KEYS.workspaceId, wsId);
-        const ok = await initCloudSync(cfg);
-        if (ok) {
-          showToast(`Connected to Cloud (${wsId})! Live sync active.`);
-        }
+        localStorage.setItem(LS_KEYS.fbConfig, JSON.stringify(cfg));
+        await initCloudSync(cfg);
+        showToast(`Connected to Cloud (${wsId})!`);
       } catch (err) {
-        showToast('Invalid Firebase Config JSON format!', 'error');
+        showToast('Invalid Firebase Config: ' + err.message, 'error');
       }
-    }
+    };
 
-    async function uploadLocalToCloud() {
-      if (!isCloudConnected || !db) {
-        showToast('Connect to Firebase Cloud first!', 'error');
-        return;
-      }
+    window.uploadLocalToCloud = async () => {
+      if (!db || !isCloudConnected) { showToast('Connect to Cloud first!', 'error'); return; }
       try {
         showToast('Uploading local data to Cloud...');
-        const ws = getWorkspaceRef();
+        const ws = db.collection('workspaces').doc(getWorkspaceId());
         await ws.collection('shopSettings').doc('config').set(state.settings, { merge: true });
         for (const p of state.products) {
           await ws.collection('products').doc(p.id).set(p, { merge: true });
@@ -1564,24 +1962,25 @@
         for (const t of state.transactions) {
           await ws.collection('transactions').doc(t.id).set(t, { merge: true });
         }
+        for (const l of state.bizLoans) {
+          await ws.collection('bizLoans').doc(l.id).set(l, { merge: true });
+        }
         showToast('All local data synced to Cloud!');
       } catch (err) {
         console.error(err);
-        showToast('Cloud upload failed: ' + err.message, 'error');
+        showToast('Upload error: ' + err.message, 'error');
       }
-    }
+    };
 
-    function disconnectCloudSync() {
-      showConfirm('Disconnect Cloud Sync?', 'This phone will switch to Local Only mode. Cloud data remains safe.', () => {
-        clearCloudListeners();
-        localStorage.setItem(LS_KEYS.fbConfig, 'DISABLED');
-        isCloudConnected = false;
-        updateSyncBadge();
-        showToast('Disconnected from Cloud');
-      });
-    }
+    window.disconnectCloudSync = () => {
+      clearCloudListeners();
+      isCloudConnected = false;
+      localStorage.setItem(LS_KEYS.fbConfig, 'DISABLED');
+      updateSyncBadge();
+      showToast('Switched to Local-Only mode');
+    };
 
-    // Unified Data Layer (Updates Local State Immediately + Syncs to Firestore Offline/Online Queue)
+    // ==================== UNIFIED DATA LAYER (LOCAL + CLOUD) ====================
     async function dbSave(colName, data, customId = null) {
       const id = customId || ('id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
 
@@ -1589,8 +1988,8 @@
         state.settings = { ...state.settings, ...data };
         document.getElementById('header-shop-name').textContent = state.settings.shopName || 'Lakmal Booshop';
         saveLocalState();
-        if (isCloudConnected && db) {
-          getWorkspaceRef().collection('shopSettings').doc('config').set(state.settings, { merge: true }).catch(console.error);
+        if (db && isCloudConnected) {
+          db.collection('workspaces').doc(getWorkspaceId()).collection('shopSettings').doc('config').set(state.settings, { merge: true }).catch(console.error);
         }
         return 'config';
       }
@@ -1604,8 +2003,8 @@
       saveLocalState();
       renderAll();
 
-      if (isCloudConnected && db) {
-        getWorkspaceRef().collection(colName).doc(id).set(record, { merge: true }).catch(console.error);
+      if (db && isCloudConnected) {
+        db.collection('workspaces').doc(getWorkspaceId()).collection(colName).doc(id).set(record, { merge: true }).catch(console.error);
       }
       return id;
     }
@@ -1615,16 +2014,13 @@
       saveLocalState();
       renderAll();
 
-      if (isCloudConnected && db) {
-        getWorkspaceRef().collection(colName).doc(docId).delete().catch(console.error);
+      if (db && isCloudConnected) {
+        db.collection('workspaces').doc(getWorkspaceId()).collection(colName).doc(docId).delete().catch(console.error);
       }
     }
 
     // ==================== NAVIGATION ====================
-    let activeTab = 'pos';
-
     window.switchTab = (tabName) => {
-      activeTab = tabName;
       document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabName}`);
       if (target) target.classList.remove('hidden');
@@ -1644,6 +2040,7 @@
       else if (tabName === 'customers') renderCustomers();
       else if (tabName === 'stock') renderStock();
       else if (tabName === 'bills') renderBills();
+      else if (tabName === 'bizloans') renderBizLoans();
       else if (tabName === 'accounts') renderAccounts();
     };
 
@@ -1652,16 +2049,16 @@
       renderCustomers();
       renderStock();
       renderBills();
+      renderBizLoans();
       renderAccounts();
       updateCartUI();
     }
 
-    // ==================== QUICK SERVICES (PHOTOCOPY, PRINTOUT, ETC.) ====================
+    // ==================== QUICK SERVICES (PHOTOCOPY, PRINTOUT, BINDING) ====================
     function getQuickServices() {
-      if (Array.isArray(state.settings.quickServices) && state.settings.quickServices.length > 0) {
-        return state.settings.quickServices;
-      }
-      return DEFAULT_QUICK_SERVICES;
+      return (Array.isArray(state.settings.quickServices) && state.settings.quickServices.length > 0)
+        ? state.settings.quickServices
+        : DEFAULT_QUICK_SERVICES;
     }
 
     function renderQuickServices() {
@@ -1724,15 +2121,9 @@
     };
 
     window.onCustomServicePresetChange = () => {
-      const id = document.getElementById('csvc-preset').value;
-      const svc = getQuickServices().find(s => s.id === id);
-      if (svc) {
-        document.getElementById('csvc-name').value = svc.name;
-        document.getElementById('csvc-price').value = svc.price;
-      } else {
-        document.getElementById('csvc-name').value = '';
-        document.getElementById('csvc-price').value = '';
-      }
+      const svc = getQuickServices().find(s => s.id === document.getElementById('csvc-preset').value);
+      document.getElementById('csvc-name').value = svc ? svc.name : '';
+      document.getElementById('csvc-price').value = svc ? svc.price : '';
       document.getElementById('csvc-qty').value = 1;
       updateCustomServiceTotal();
     };
@@ -1744,15 +2135,12 @@
     };
 
     window.addCustomServiceToCart = () => {
-      const presetId = document.getElementById('csvc-preset').value;
-      const preset = getQuickServices().find(s => s.id === presetId);
+      const preset = getQuickServices().find(s => s.id === document.getElementById('csvc-preset').value);
       const name = document.getElementById('csvc-name').value.trim();
       const price = Number(document.getElementById('csvc-price').value || 0);
       const qty = Math.max(1, parseInt(document.getElementById('csvc-qty').value || '1', 10));
-      if (!name || price <= 0) {
-        showToast('Enter service name and valid price', 'error');
-        return;
-      }
+      if (!name || price <= 0) { showToast('Enter service name and valid price', 'error'); return; }
+
       const samePreset = preset && preset.name === name && Number(preset.price) === price;
       const itemId = samePreset ? preset.id : ('svc_custom_' + Date.now());
       const existing = state.cart.find(c => c.id === itemId);
@@ -1784,8 +2172,7 @@
     function renderManageServicesList() {
       const listEl = document.getElementById('manage-services-list');
       if (!listEl) return;
-      const services = getQuickServices();
-      listEl.innerHTML = services.map((svc, idx) => `
+      listEl.innerHTML = getQuickServices().map((svc, idx) => `
         <div class="bg-obsidian border border-borderDark rounded-xl p-2.5 flex items-center gap-2">
           <div class="flex-1 min-w-0">
             <p class="text-xs font-bold text-white truncate">${svc.name}</p>
@@ -1795,17 +2182,14 @@
             <span class="text-[10px] text-gray-400">Rs.</span>
             <input type="number" min="1" value="${svc.price}" onchange="updateQuickServicePrice(${idx}, this.value)"
               class="w-16 bg-card border border-borderDark rounded-lg px-2 py-1 text-xs font-bold text-goldBright text-right focus:outline-none focus:border-gold" />
-            <button onclick="deleteQuickService(${idx})" class="w-7 h-7 rounded-lg bg-crimsonAcc/15 text-crimsonAcc text-xs flex items-center justify-center">
-              <i class="fa-solid fa-trash"></i>
-            </button>
+            <button onclick="deleteQuickService(${idx})" class="w-7 h-7 rounded-lg bg-crimsonAcc/15 text-crimsonAcc text-xs flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
           </div>
         </div>
       `).join('');
     }
 
     window.updateQuickServicePrice = async (idx, newVal) => {
-      const price = Math.max(1, Number(newVal || 0));
-      const updated = getQuickServices().map((s, i) => i === idx ? { ...s, price } : s);
+      const updated = getQuickServices().map((s, i) => i === idx ? { ...s, price: Math.max(1, Number(newVal || 0)) } : s);
       await dbSave('settings', { quickServices: updated }, 'shop_config');
       renderQuickServices();
       showToast('Service price updated!');
@@ -1815,21 +2199,15 @@
       const name = document.getElementById('new-svc-name').value.trim();
       const price = Number(document.getElementById('new-svc-price').value || 0);
       const cost = Math.max(0, Number(document.getElementById('new-svc-cost').value || 0));
-      if (!name || price <= 0) {
-        showToast('Enter service name and selling price', 'error');
-        return;
-      }
-      const updated = [
-        ...getQuickServices(),
-        { id: 'svc_' + Date.now(), name, icon: 'fa-bolt', price, cost }
-      ];
+      if (!name || price <= 0) { showToast('Enter service name and price', 'error'); return; }
+      const updated = [...getQuickServices(), { id: 'svc_' + Date.now(), name, icon: 'fa-bolt', price, cost }];
       await dbSave('settings', { quickServices: updated }, 'shop_config');
       document.getElementById('new-svc-name').value = '';
       document.getElementById('new-svc-price').value = '';
       document.getElementById('new-svc-cost').value = '';
       renderManageServicesList();
       renderQuickServices();
-      showToast(`"${name}" quick button added!`);
+      showToast(`"${name}" added!`);
     };
 
     window.deleteQuickService = async (idx) => {
@@ -1837,10 +2215,10 @@
       await dbSave('settings', { quickServices: updated }, 'shop_config');
       renderManageServicesList();
       renderQuickServices();
-      showToast('Quick service removed');
+      showToast('Service removed');
     };
 
-    // ==================== TAB 1: POS & CART ====================
+    // ==================== TAB 1: POS & CHECKOUT ====================
     window.setPosCategory = (cat) => {
       state.posCategory = cat;
       renderPOS();
@@ -1880,7 +2258,6 @@
         const lowAlert = Number(p.lowStockAlert || 5);
         const inCart = state.cart.find(c => c.id === p.id);
         const outOfStock = stock <= 0;
-
         return `
           <div onclick="addToCart('${p.id}')" class="relative bg-card border ${inCart ? 'border-gold' : 'border-borderDark'} rounded-2xl p-3 flex flex-col justify-between gap-2 active:scale-[0.98] transition cursor-pointer ${outOfStock ? 'opacity-60' : ''}">
             ${inCart ? `<span class="absolute -top-2 -right-2 w-6 h-6 rounded-full gold-gradient text-obsidian font-extrabold text-xs flex items-center justify-center shadow-md">${inCart.qty}</span>` : ''}
@@ -1906,16 +2283,10 @@
       const prod = state.products.find(p => p.id === prodId);
       if (!prod) return;
       const available = Number(prod.stock || 0);
-      if (available <= 0) {
-        showToast('Item is out of stock!', 'error');
-        return;
-      }
+      if (available <= 0) { showToast('Item is out of stock!', 'error'); return; }
       const existing = state.cart.find(c => c.id === prodId);
       if (existing) {
-        if (existing.qty >= available) {
-          showToast(`Only ${available} in stock!`, 'error');
-          return;
-        }
+        if (existing.qty >= available) { showToast(`Only ${available} in stock!`, 'error'); return; }
         existing.qty += 1;
       } else {
         state.cart.push({
@@ -1935,17 +2306,11 @@
       const idx = state.cart.findIndex(c => c.id === prodId);
       if (idx < 0) return;
       const prod = state.products.find(p => p.id === prodId);
-      const maxStock = prod ? Number(prod.stock || 0) : 9999;
+      const maxStock = prod ? Number(prod.stock || 0) : 99999;
       const nextQty = state.cart[idx].qty + delta;
-
-      if (nextQty <= 0) {
-        state.cart.splice(idx, 1);
-      } else if (nextQty > maxStock) {
-        showToast(`Only ${maxStock} available in stock!`, 'error');
-        return;
-      } else {
-        state.cart[idx].qty = nextQty;
-      }
+      if (nextQty <= 0) state.cart.splice(idx, 1);
+      else if (nextQty > maxStock) { showToast(`Only ${maxStock} in stock!`, 'error'); return; }
+      else state.cart[idx].qty = nextQty;
 
       updateCartUI();
       renderCheckoutItems();
@@ -1958,17 +2323,11 @@
       const idx = state.cart.findIndex(c => c.id === prodId);
       if (idx < 0) return;
       const qty = parseInt(val || '0', 10);
-      if (qty <= 0) {
-        state.cart.splice(idx, 1);
-      } else {
+      if (qty <= 0) state.cart.splice(idx, 1);
+      else {
         const prod = state.products.find(p => p.id === prodId);
         const maxStock = prod ? Number(prod.stock || 0) : 99999;
-        if (qty > maxStock) {
-          showToast(`Only ${maxStock} available in stock!`, 'error');
-          state.cart[idx].qty = maxStock;
-        } else {
-          state.cart[idx].qty = qty;
-        }
+        state.cart[idx].qty = Math.min(qty, maxStock);
       }
       updateCartUI();
       renderCheckoutItems();
@@ -1982,15 +2341,10 @@
       if (!bar) return;
       const totalItems = state.cart.reduce((s, i) => s + i.qty, 0);
       const totalAmt = state.cart.reduce((s, i) => s + (i.sellingPrice * i.qty), 0);
-
       document.getElementById('cart-bar-count').textContent = totalItems;
       document.getElementById('cart-bar-total').textContent = fmtRs(totalAmt);
-
-      if (totalItems > 0 && activeTab === 'pos') {
-        bar.classList.remove('hidden');
-      } else {
-        bar.classList.add('hidden');
-      }
+      const isPosActive = !document.getElementById('tab-pos').classList.contains('hidden');
+      bar.classList.toggle('hidden', !(totalItems > 0 && isPosActive));
     }
 
     window.clearCart = () => {
@@ -2004,9 +2358,13 @@
       const sel = document.getElementById('checkout-customer-select');
       sel.innerHTML = `<option value="">Walk-in Customer</option>` + state.customers.map(c => {
         const bal = Number(c.balance || 0);
-        return `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${c.name}${c.phone ? ' (' + c.phone + ')' : ''}${bal > 0 ? ' — Due: ' + fmtRs(bal) : ''}</option>`;
+        return `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${c.name}${c.phone ? ' (' + c.phone + ')' : ''}${bal > 0 ? ' — Loan: ' + fmtRs(bal) : ''}</option>`;
       }).join('');
     }
+
+    window.onCheckoutCustomerChange = () => {
+      updateCheckoutTotals();
+    };
 
     window.openCheckoutModal = () => {
       if (state.cart.length === 0) return;
@@ -2045,8 +2403,7 @@
     }
 
     window.toggleQuickAddCustomer = () => {
-      const box = document.getElementById('checkout-quick-add');
-      box.classList.toggle('hidden');
+      document.getElementById('checkout-quick-add').classList.toggle('hidden');
       document.getElementById('qa-cust-name').value = '';
       document.getElementById('qa-cust-phone').value = '';
     };
@@ -2054,28 +2411,13 @@
     window.saveQuickAddCustomer = async () => {
       const name = document.getElementById('qa-cust-name').value.trim();
       const phone = document.getElementById('qa-cust-phone').value.trim();
-      if (!name) {
-        showToast('Enter customer name', 'error');
-        return;
-      }
+      if (!name) { showToast('Enter customer name', 'error'); return; }
       const newId = await dbSave('customers', {
-        name,
-        phone,
-        address: '',
-        notes: '',
-        balance: 0,
-        totalPurchases: 0,
-        totalPaid: 0,
-        ledger: [],
-        updatedAt: Date.now()
+        name, phone, address: '', notes: '', balance: 0, totalPurchases: 0, totalPaid: 0, ledger: [], updatedAt: Date.now()
       });
       populateCheckoutCustomerSelect(newId);
       document.getElementById('checkout-quick-add').classList.add('hidden');
-      showToast(`Customer "${name}" added & selected!`);
-    };
-
-    window.onCheckoutCustomerChange = () => {
-      updateCheckoutTotals();
+      showToast(`Customer "${name}" added!`);
     };
 
     window.setDiscountType = (type) => {
@@ -2119,12 +2461,10 @@
 
       if (state.paymentMode === 'Cash') {
         const rec = Number(document.getElementById('checkout-cash-received').value || 0);
-        const change = rec > 0 ? Math.max(0, rec - total) : 0;
-        document.getElementById('checkout-change').textContent = fmtRs(change);
+        document.getElementById('checkout-change').textContent = fmtRs(rec > 0 ? Math.max(0, rec - total) : 0);
       } else if (state.paymentMode === 'Partial') {
         const paidNow = Math.max(0, Number(document.getElementById('checkout-partial-paid').value || 0));
-        const due = Math.max(0, total - paidNow);
-        document.getElementById('checkout-partial-due').textContent = fmtRs(due);
+        document.getElementById('checkout-partial-due').textContent = fmtRs(Math.max(0, total - paidNow));
       }
     };
 
@@ -2136,7 +2476,7 @@
       const custObj = custId ? state.customers.find(c => c.id === custId) : null;
 
       if ((state.paymentMode === 'Partial' || state.paymentMode === 'Credit') && !custObj) {
-        showToast('Please select or add a Customer for Partial/Credit sales!', 'error');
+        showToast('Select or add a Customer for Partial/Credit sales!', 'error');
         return;
       }
 
@@ -2147,7 +2487,7 @@
       if (state.paymentMode === 'Partial') {
         paidAmount = Math.max(0, Number(document.getElementById('checkout-partial-paid').value || 0));
         if (paidAmount <= 0 || paidAmount >= total) {
-          showToast('Enter a partial amount greater than 0 and less than Net Total', 'error');
+          showToast('Enter a partial amount between 1 and Net Total', 'error');
           return;
         }
         dueAmount = total - paidAmount;
@@ -2187,7 +2527,6 @@
         const billId = await dbSave('bills', billData);
         await dbSave('settings', { lastBillNum: nextNum }, 'shop_config');
 
-        // Deduct stock
         for (const item of state.cart) {
           const prod = state.products.find(p => p.id === item.id);
           if (prod) {
@@ -2195,7 +2534,6 @@
           }
         }
 
-        // Log Cash Inflow if paidAmount > 0
         if (paidAmount > 0) {
           await dbSave('transactions', {
             type: 'sale',
@@ -2209,29 +2547,17 @@
           });
         }
 
-        // Update Customer Profile & Ledger if saved customer
         if (custObj) {
           const newBalance = Number(custObj.balance || 0) + dueAmount;
           const newPurchases = Number(custObj.totalPurchases || 0) + total;
           const newPaid = Number(custObj.totalPaid || 0) + paidAmount;
           const ledger = Array.isArray(custObj.ledger) ? [...custObj.ledger] : [];
           ledger.push({
-            type: 'bill',
-            billNo,
-            billId,
-            amount: total,
-            paid: paidAmount,
-            due: dueAmount,
-            runningBalance: newBalance,
-            note: `Bill ${billNo} (${status})`,
-            date: now
+            type: 'bill', billNo, billId, amount: total, paid: paidAmount, due: dueAmount,
+            runningBalance: newBalance, note: `Bill ${billNo} (${status})`, date: now
           });
           await dbSave('customers', {
-            balance: newBalance,
-            totalPurchases: newPurchases,
-            totalPaid: newPaid,
-            ledger,
-            updatedAt: now
+            balance: newBalance, totalPurchases: newPurchases, totalPaid: newPaid, ledger, updatedAt: now
           }, custObj.id);
         }
 
@@ -2294,40 +2620,30 @@
     window.confirmVoidActiveBill = () => {
       const bill = state.bills.find(b => b.id === state.activeReceiptBillId);
       if (!bill || bill.status === 'Voided') return;
-      showConfirm('Void / Cancel Bill?', `This will cancel ${bill.billNo}, restore stock quantities, and reverse any customer debt.`, async () => {
+      showConfirm('Void / Cancel Bill?', `Cancel ${bill.billNo}, restore stock, and reverse customer balance?`, async () => {
         await dbSave('bills', { status: 'Voided', voidedAt: Date.now() }, bill.id);
-
         for (const item of (bill.items || [])) {
           const prod = state.products.find(p => p.id === item.id);
-          if (prod) {
-            await dbSave('products', { stock: Number(prod.stock || 0) + Number(item.qty || 0) }, prod.id);
-          }
+          if (prod) await dbSave('products', { stock: Number(prod.stock || 0) + Number(item.qty || 0) }, prod.id);
         }
-
         if (bill.customerId) {
           const cust = state.customers.find(c => c.id === bill.customerId);
           if (cust) {
             const newBal = Math.max(0, Number(cust.balance || 0) - Number(bill.dueAmount || 0));
-            const newPurch = Math.max(0, Number(cust.totalPurchases || 0) - Number(bill.total || 0));
-            const newPaid = Math.max(0, Number(cust.totalPaid || 0) - Number(bill.paidAmount || 0));
             const ledger = Array.isArray(cust.ledger) ? [...cust.ledger] : [];
-            ledger.push({
-              type: 'void',
-              billNo: bill.billNo,
-              amount: bill.total,
-              runningBalance: newBal,
-              note: `Voided Bill ${bill.billNo}`,
-              date: Date.now()
-            });
-            await dbSave('customers', { balance: newBal, totalPurchases: newPurch, totalPaid: newPaid, ledger }, cust.id);
+            ledger.push({ type: 'void', billNo: bill.billNo, amount: bill.total, runningBalance: newBal, note: `Voided ${bill.billNo}`, date: Date.now() });
+            await dbSave('customers', {
+              balance: newBal,
+              totalPurchases: Math.max(0, Number(cust.totalPurchases || 0) - Number(bill.total || 0)),
+              totalPaid: Math.max(0, Number(cust.totalPaid || 0) - Number(bill.paidAmount || 0)),
+              ledger
+            }, cust.id);
           }
         }
-
         const linkedTx = state.transactions.find(t => t.billId === bill.id);
         if (linkedTx) await dbDelete('transactions', linkedTx.id);
-
         closeModal('modal-receipt');
-        showToast(`Bill ${bill.billNo} voided & stock restored!`);
+        showToast(`Bill ${bill.billNo} voided!`);
       });
     };
 
@@ -2792,6 +3108,1110 @@
       if (b) openReceiptModal(b);
     };
 
+    // ==================== TAB 5: BUSINESS LOANS, LEASING & BANK LEDGER ====================
+    function getPeriodsPerYear(freq, customDays = 10) {
+      if (freq === 'Monthly') return 12;
+      if (freq === 'Weekly') return 52;
+      if (freq === 'Bi-Weekly') return 26;
+      if (freq === 'Daily') return 365;
+      if (freq === 'Daily (No Sun)') return 313;
+      if (freq === 'Quarterly') return 4;
+      return 365 / Math.max(1, Number(customDays || 10));
+    }
+
+    function addTermDate(baseIso, termCount, freq, customDays = 10) {
+      const parts = (baseIso || todayISO()).split('-').map(Number);
+      const d = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1, 12, 0, 0);
+      if (termCount <= 0) return d.toISOString().split('T')[0];
+
+      if (freq === 'Monthly' || freq === 'Quarterly') {
+        const monthsToAdd = termCount * (freq === 'Quarterly' ? 3 : 1);
+        const origDay = d.getDate();
+        d.setMonth(d.getMonth() + monthsToAdd);
+        if (d.getDate() < origDay) d.setDate(0);
+        return d.toISOString().split('T')[0];
+      }
+      if (freq === 'Weekly') {
+        d.setDate(d.getDate() + termCount * 7);
+        return d.toISOString().split('T')[0];
+      }
+      if (freq === 'Bi-Weekly') {
+        d.setDate(d.getDate() + termCount * 14);
+        return d.toISOString().split('T')[0];
+      }
+      if (freq === 'Daily (No Sun)') {
+        let added = 0;
+        while (added < termCount) {
+          d.setDate(d.getDate() + 1);
+          if (d.getDay() !== 0) added++;
+        }
+        return d.toISOString().split('T')[0];
+      }
+      if (freq === 'Custom') {
+        d.setDate(d.getDate() + termCount * Math.max(1, Number(customDays || 10)));
+        return d.toISOString().split('T')[0];
+      }
+      d.setDate(d.getDate() + termCount);
+      return d.toISOString().split('T')[0];
+    }
+
+    function formatInterestModeBadge(loan) {
+      const mode = loan.interestMode || 'fixed';
+      const val = Number(loan.interestValue || 0);
+      if (mode === 'flat_pa') return `${val}% p.a. (Flat)`;
+      if (mode === 'flat_pm') return `${val}% /mo (Flat)`;
+      if (mode === 'reducing_pa') return `${val}% p.a. (Reducing)`;
+      return `Fixed Rs. (${fmtShortRs(loan.totalInterest || val)})`;
+    }
+
+    function computeLoanScheduleMetrics(params, manualEmi = false) {
+      const principal = Math.max(0, Number(params.principal || 0));
+      const mode = params.interestMode || 'fixed';
+      const intVal = Math.max(0, Number(params.interestValue || 0));
+      const freq = params.frequency || 'Monthly';
+      const customDays = Math.max(1, Number(params.customDays || 10));
+      const terms = Math.max(1, parseInt(params.totalTerms || '12', 10));
+      const paidTerms = Math.min(terms, Math.max(0, parseInt(params.paidTerms || '0', 10)));
+      const procFee = Math.max(0, Number(params.processingFee || 0));
+      const periodsPerYr = getPeriodsPerYear(freq, customDays);
+
+      let totalInterest = 0;
+      let emi = Number(params.emiAmount || 0);
+
+      if (manualEmi && emi > 0) {
+        const gross = emi * terms;
+        totalInterest = Math.max(0, gross - principal - procFee);
+      } else {
+        if (mode === 'fixed') {
+          totalInterest = intVal;
+        } else if (mode === 'flat_pa') {
+          const years = terms / periodsPerYr;
+          totalInterest = principal * (intVal / 100) * years;
+        } else if (mode === 'flat_pm') {
+          const months = (terms / periodsPerYr) * 12;
+          totalInterest = principal * (intVal / 100) * months;
+        } else if (mode === 'reducing_pa') {
+          const r = (intVal / 100) / periodsPerYr;
+          if (r > 0 && principal > 0) {
+            const rawEmi = (principal * r * Math.pow(1 + r, terms)) / (Math.pow(1 + r, terms) - 1);
+            totalInterest = Math.max(0, (rawEmi * terms) - principal);
+          } else {
+            totalInterest = 0;
+          }
+        }
+        const totalObligation = principal + totalInterest + procFee;
+        emi = terms > 0 ? Math.round((totalObligation / terms) * 100) / 100 : 0;
+      }
+
+      const totalPayable = Math.round((principal + totalInterest + procFee) * 100) / 100;
+      const alreadyPaidAmt = Math.min(totalPayable, Math.round((paidTerms * emi) * 100) / 100);
+      const remainingBalance = Math.max(0, Math.round((totalPayable - alreadyPaidAmt) * 100) / 100);
+      const effPct = principal > 0 ? ((totalInterest / principal) * 100).toFixed(1) : '0.0';
+
+      return { principal, totalInterest, procFee, totalPayable, emi, terms, paidTerms, alreadyPaidAmt, remainingBalance, effPct };
+    }
+
+    function getDaysUntilDue(dueIso) {
+      if (!dueIso) return 999;
+      const today = new Date(todayISO() + 'T00:00:00');
+      const due = new Date(dueIso + 'T00:00:00');
+      return Math.round((due - today) / 86400000);
+    }
+
+    window.setBizLoanFilter = (f) => {
+      state.bizLoanFilter = f;
+      ['all', 'active', 'due', 'daily', 'weekly', 'monthly', 'settled'].forEach(k => {
+        const el = document.getElementById(`bl-filter-${k}`);
+        if (!el) return;
+        el.className = k === f
+          ? 'px-3 py-1.5 rounded-full text-xs font-semibold bg-gold text-obsidian transition shrink-0'
+          : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-card border border-borderDark text-gray-300 transition shrink-0';
+      });
+      renderBizLoans();
+    };
+
+    window.renderBizLoans = () => {
+      const loans = state.bizLoans || [];
+      const activeLoans = loans.filter(l => Number(l.remainingBalance || 0) > 0.5);
+      const totalRemaining = activeLoans.reduce((s, l) => s + Number(l.remainingBalance || 0), 0);
+      const totalPayableAll = loans.reduce((s, l) => s + Number(l.totalPayable || 0), 0);
+      const totalPaidAll = loans.reduce((s, l) => s + Number(l.totalPaid || 0), 0);
+      const totalInterestAll = loans.reduce((s, l) => s + Number(l.totalInterest || 0), 0);
+
+      let next30dOutflow = 0;
+      let dueOrOverdueCount = 0;
+      activeLoans.forEach(l => {
+        const dLeft = getDaysUntilDue(l.nextDueDate);
+        if (dLeft <= 7) dueOrOverdueCount++;
+        const emi = Number(l.emiAmount || 0);
+        const freq = l.frequency || 'Monthly';
+        const mult = freq === 'Daily' ? 30 : freq === 'Daily (No Sun)' ? 26 : freq === 'Weekly' ? 4 : freq === 'Bi-Weekly' ? 2 : freq === 'Custom' ? Math.max(1, Math.floor(30 / (l.customDays || 10))) : 1;
+        next30dOutflow += Math.min(Number(l.remainingBalance || 0), emi * mult);
+      });
+
+      const pctPaid = totalPayableAll > 0 ? Math.min(100, Math.round((totalPaidAll / totalPayableAll) * 100)) : 0;
+
+      const elRem = document.getElementById('bl-total-remaining');
+      if (!elRem) return;
+      elRem.textContent = fmtRs(totalRemaining);
+      document.getElementById('bl-summary-sub').textContent = `${activeLoans.length} Active Facility(s) • Paid: ${fmtShortRs(totalPaidAll)}`;
+      document.getElementById('bl-overall-pct').textContent = `${pctPaid}% Paid`;
+      document.getElementById('bl-overall-bar').style.width = `${pctPaid}%`;
+      document.getElementById('bl-30d-cashflow').textContent = fmtShortRs(next30dOutflow);
+      document.getElementById('bl-total-interest-kpi').textContent = fmtShortRs(totalInterestAll);
+
+      const alertEl = document.getElementById('bl-due-alert-count');
+      if (dueOrOverdueCount > 0) {
+        alertEl.textContent = `${dueOrOverdueCount} Due Soon`;
+        alertEl.className = 'text-xs font-extrabold text-crimsonAcc mt-0.5 truncate';
+      } else {
+        alertEl.textContent = 'All Clear';
+        alertEl.className = 'text-xs font-extrabold text-emeraldAcc mt-0.5 truncate';
+      }
+
+      const search = (document.getElementById('bl-search')?.value || '').toLowerCase().trim();
+      const sortBy = document.getElementById('bl-sort')?.value || 'due';
+
+      let filtered = loans.filter(l => {
+        const rem = Number(l.remainingBalance || 0);
+        const isSettled = rem <= 0.5;
+        const dLeft = getDaysUntilDue(l.nextDueDate);
+        const freqLow = (l.frequency || '').toLowerCase();
+
+        const matchSearch = !search ||
+          (l.lender || '').toLowerCase().includes(search) ||
+          (l.name || '').toLowerCase().includes(search) ||
+          (l.accountNo || '').toLowerCase().includes(search) ||
+          (l.facilityType || '').toLowerCase().includes(search);
+
+        let matchFilter = true;
+        if (state.bizLoanFilter === 'active') matchFilter = !isSettled;
+        else if (state.bizLoanFilter === 'due') matchFilter = !isSettled && dLeft <= 7;
+        else if (state.bizLoanFilter === 'daily') matchFilter = freqLow.includes('daily');
+        else if (state.bizLoanFilter === 'weekly') matchFilter = freqLow.includes('weekly');
+        else if (state.bizLoanFilter === 'monthly') matchFilter = freqLow === 'monthly';
+        else if (state.bizLoanFilter === 'settled') matchFilter = isSettled;
+
+        return matchSearch && matchFilter;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'balance') return Number(b.remainingBalance || 0) - Number(a.remainingBalance || 0);
+        if (sortBy === 'rate') return Number(b.interestValue || 0) - Number(a.interestValue || 0);
+        return (a.nextDueDate || '9999').localeCompare(b.nextDueDate || '9999');
+      });
+
+      const listEl = document.getElementById('bizloans-list');
+      if (!listEl) return;
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-12 px-4 bg-card border border-borderDark rounded-2xl">
+          <i class="fa-solid fa-landmark text-3xl text-gold/50 mb-2"></i>
+          <h4 class="text-sm font-bold text-white">No Business Loans Recorded</h4>
+          <p class="text-xs text-gray-400 mt-1">Track Daily, Weekly, or Monthly bank loans, leasing, and microfinance facilities with bank-ready ledgers.</p>
+        </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(l => {
+        const rem = Number(l.remainingBalance || 0);
+        const isSettled = rem <= 0.5;
+        const dLeft = getDaysUntilDue(l.nextDueDate);
+        const totalPay = Math.max(1, Number(l.totalPayable || 1));
+        const pct = isSettled ? 100 : Math.min(100, Math.round((Number(l.totalPaid || 0) / totalPay) * 100));
+
+        let statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emeraldAcc/15 text-emeraldAcc">ACTIVE</span>`;
+        if (isSettled) {
+          statusBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400">SETTLED</span>`;
+        } else if (dLeft < 0) {
+          statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-crimsonAcc/20 text-crimsonAcc">OVERDUE (${Math.abs(dLeft)}d)</span>`;
+        } else if (dLeft === 0) {
+          statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-crimsonAcc/20 text-crimsonAcc">DUE TODAY</span>`;
+        } else if (dLeft <= 7) {
+          statusBadge = `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amberAcc/20 text-amberAcc">DUE IN ${dLeft}d</span>`;
+        }
+
+        return `
+          <div onclick="openBizLoanDetail('${l.id}')" class="bg-card border ${!isSettled && dLeft < 0 ? 'border-crimsonAcc/50' : !isSettled && dLeft <= 7 ? 'border-amberAcc/40' : 'border-borderDark'} rounded-2xl p-3.5 space-y-2.5 active:scale-[0.99] transition cursor-pointer">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-gold/15 text-goldBright">${l.lender}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-obsidian border border-borderDark text-gray-300">${l.frequency || 'Monthly'}</span>
+                  ${statusBadge}
+                </div>
+                <h4 class="text-sm font-bold text-white mt-1 truncate">${l.name}</h4>
+                <p class="text-[10px] text-gray-400 truncate">
+                  ${l.facilityType || 'Loan'}${l.accountNo ? ' • A/C: ' + l.accountNo : ''} • ${formatInterestModeBadge(l)}
+                </p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-extrabold ${isSettled ? 'text-emeraldAcc' : 'text-crimsonAcc'}">${fmtRs(rem)}</p>
+                <p class="text-[10px] text-gray-400">EMI: <b class="text-goldBright">${fmtShortRs(l.emiAmount)}</b></p>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-[10px] text-gray-400">
+                <span>Terms: <b class="text-gray-200">${l.paidTerms || 0} / ${l.totalTerms || 12}</b> (${pct}%)</span>
+                <span>${isSettled ? 'Completed' : 'Next Due: <b class="text-white">' + (l.nextDueDate || '-') + '</b>'}</span>
+              </div>
+              <div class="w-full h-1.5 bg-obsidian rounded-full overflow-hidden">
+                <div class="h-full ${isSettled ? 'bg-blue-400' : 'bg-emeraldAcc'}" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.onInterestModeChange = () => {
+      const mode = document.getElementById('blform-int-mode').value;
+      const lbl = document.getElementById('blform-int-label');
+      const badge = document.getElementById('blform-rate-badge');
+      const inp = document.getElementById('blform-int-value');
+
+      if (mode === 'flat_pa') {
+        lbl.textContent = 'Flat Interest Rate (% per Year / p.a.)';
+        badge.textContent = '% p.a. Flat';
+        inp.placeholder = 'e.g. 14.5';
+      } else if (mode === 'flat_pm') {
+        lbl.textContent = 'Flat Interest Rate (% per Month)';
+        badge.textContent = '% / Month';
+        inp.placeholder = 'e.g. 1.5';
+      } else if (mode === 'reducing_pa') {
+        lbl.textContent = 'Reducing Interest Rate (% p.a. EMI)';
+        badge.textContent = '% Reducing';
+        inp.placeholder = 'e.g. 12.0';
+      } else {
+        lbl.textContent = 'Total Interest Amount (Rs.)';
+        badge.textContent = 'Fixed Rs.';
+        inp.placeholder = 'e.g. 75000';
+      }
+      calcBizLoanPreview(false);
+    };
+
+    window.onBizLoanFreqChange = () => {
+      const freq = document.getElementById('blform-freq').value;
+      document.getElementById('blform-custom-days-wrap').classList.toggle('hidden', freq !== 'Custom');
+      const startIso = document.getElementById('blform-start-date').value || todayISO();
+      const customDays = Number(document.getElementById('blform-custom-days').value || 10);
+      document.getElementById('blform-next-due').value = addTermDate(startIso, 1, freq, customDays);
+      calcBizLoanPreview(false);
+    };
+
+    window.calcBizLoanPreview = (manualEmi = false) => {
+      const params = {
+        principal: document.getElementById('blform-principal').value,
+        interestMode: document.getElementById('blform-int-mode').value,
+        interestValue: document.getElementById('blform-int-value').value,
+        frequency: document.getElementById('blform-freq').value,
+        customDays: document.getElementById('blform-custom-days').value,
+        totalTerms: document.getElementById('blform-terms').value,
+        paidTerms: document.getElementById('blform-paid-terms').value,
+        processingFee: document.getElementById('blform-proc-fee').value,
+        emiAmount: document.getElementById('blform-emi').value
+      };
+      const res = computeLoanScheduleMetrics(params, manualEmi);
+      if (!manualEmi) {
+        document.getElementById('blform-emi').value = res.emi > 0 ? res.emi.toFixed(2) : '';
+      }
+      document.getElementById('blprev-interest').textContent = `${fmtRs(res.totalInterest)} (${res.effPct}%)`;
+      document.getElementById('blprev-total').textContent = fmtRs(res.totalPayable);
+      document.getElementById('blprev-remaining').textContent = fmtRs(res.remainingBalance);
+    };
+
+    window.openBizLoanFormModal = (loanId = null) => {
+      const l = loanId ? state.bizLoans.find(x => x.id === loanId) : null;
+      document.getElementById('blform-title').innerHTML = l
+        ? `<i class="fa-solid fa-pen text-gold"></i> Edit Loan Facility`
+        : `<i class="fa-solid fa-landmark text-gold"></i> Add Business Loan / Lease`;
+      document.getElementById('blform-id').value = l ? l.id : '';
+      document.getElementById('blform-lender').value = l ? (l.lender || '') : '';
+      document.getElementById('blform-type').value = l ? (l.facilityType || 'Bank Loan') : 'Bank Loan';
+      document.getElementById('blform-name').value = l ? (l.name || '') : '';
+      document.getElementById('blform-accno').value = l ? (l.accountNo || '') : '';
+      document.getElementById('blform-phone').value = l ? (l.lenderPhone || '') : '';
+      document.getElementById('blform-start-date').value = l ? (l.startDate || todayISO()) : todayISO();
+      document.getElementById('blform-principal').value = l ? (l.principal || '') : '';
+      document.getElementById('blform-int-mode').value = l ? (l.interestMode || 'fixed') : 'fixed';
+      document.getElementById('blform-int-value').value = l ? (l.interestValue ?? l.totalInterest ?? 0) : '';
+      document.getElementById('blform-freq').value = l ? (l.frequency || 'Monthly') : 'Monthly';
+      document.getElementById('blform-custom-days').value = l ? (l.customDays || 10) : 10;
+      document.getElementById('blform-custom-days-wrap').classList.toggle('hidden', (l?.frequency || 'Monthly') !== 'Custom');
+      document.getElementById('blform-terms').value = l ? (l.totalTerms || 12) : 12;
+      document.getElementById('blform-paid-terms').value = l ? (l.paidTerms || 0) : 0;
+      document.getElementById('blform-proc-fee').value = l ? (l.processingFee || 0) : 0;
+      document.getElementById('blform-emi').value = l ? (l.emiAmount || '') : '';
+      document.getElementById('blform-next-due').value = l ? (l.nextDueDate || addTermDate(todayISO(), 1, 'Monthly')) : addTermDate(todayISO(), 1, 'Monthly');
+      document.getElementById('blform-notes').value = l ? (l.notes || '') : '';
+      document.getElementById('blform-delete-btn').classList.toggle('hidden', !l);
+
+      onInterestModeChange();
+      if (l && l.emiAmount) {
+        document.getElementById('blform-emi').value = l.emiAmount;
+        calcBizLoanPreview(true);
+      }
+      openModal('modal-bizloan-form');
+    };
+
+    window.saveBizLoanForm = async () => {
+      const id = document.getElementById('blform-id').value;
+      const lender = document.getElementById('blform-lender').value.trim();
+      const facilityType = document.getElementById('blform-type').value;
+      const name = document.getElementById('blform-name').value.trim();
+      const accountNo = document.getElementById('blform-accno').value.trim();
+      const lenderPhone = document.getElementById('blform-phone').value.trim();
+      const startDate = document.getElementById('blform-start-date').value || todayISO();
+      const interestMode = document.getElementById('blform-int-mode').value;
+      const interestValue = Math.max(0, Number(document.getElementById('blform-int-value').value || 0));
+      const frequency = document.getElementById('blform-freq').value;
+      const customDays = Math.max(1, Number(document.getElementById('blform-custom-days').value || 10));
+      const nextDueDate = document.getElementById('blform-next-due').value || addTermDate(startDate, 1, frequency, customDays);
+      const notes = document.getElementById('blform-notes').value.trim();
+
+      if (!lender || !name) { showToast('Enter Lender/Bank and Loan Title!', 'error'); return; }
+
+      const calc = computeLoanScheduleMetrics({
+        principal: document.getElementById('blform-principal').value,
+        interestMode,
+        interestValue,
+        frequency,
+        customDays,
+        totalTerms: document.getElementById('blform-terms').value,
+        paidTerms: document.getElementById('blform-paid-terms').value,
+        processingFee: document.getElementById('blform-proc-fee').value,
+        emiAmount: document.getElementById('blform-emi').value
+      }, true);
+
+      if (calc.principal <= 0 || calc.emi <= 0) {
+        showToast('Enter valid Principal and Installment amount!', 'error');
+        return;
+      }
+
+      const existing = id ? state.bizLoans.find(x => x.id === id) : null;
+      const ledger = existing?.ledger || [];
+      const rateHistory = existing?.rateHistory || [];
+
+      const totalPaid = existing && ledger.length > 0 ? existing.totalPaid : calc.alreadyPaidAmt;
+      const remainingBalance = existing && ledger.length > 0
+        ? Math.max(0, Math.round((calc.totalPayable - totalPaid) * 100) / 100)
+        : calc.remainingBalance;
+
+      const payload = {
+        lender, facilityType, name, accountNo, lenderPhone, startDate,
+        principal: calc.principal,
+        interestMode,
+        interestValue,
+        totalInterest: calc.totalInterest,
+        processingFee: calc.procFee,
+        totalPayable: calc.totalPayable,
+        frequency,
+        customDays,
+        totalTerms: calc.terms,
+        paidTerms: calc.paidTerms,
+        emiAmount: calc.emi,
+        totalPaid,
+        remainingBalance,
+        nextDueDate,
+        notes,
+        ledger,
+        rateHistory,
+        createdAt: existing?.createdAt || Date.now(),
+        updatedAt: Date.now()
+      };
+
+      await dbSave('bizLoans', payload, id || null);
+      closeModal('modal-bizloan-form');
+      if (id && state.activeBizLoanId === id) renderBizLoanDetail(id);
+      showToast(id ? 'Loan facility updated!' : 'Loan facility added!');
+    };
+
+    window.deleteCurrentBizLoan = () => {
+      const id = document.getElementById('blform-id').value;
+      if (!id) return;
+      showConfirm('Delete Loan Facility?', 'Permanently delete this loan record and its ledger?', async () => {
+        await dbDelete('bizLoans', id);
+        closeModal('modal-bizloan-form');
+        closeModal('modal-bizloan-detail');
+        showToast('Loan facility deleted');
+      });
+    };
+
+    window.openBizLoanDetail = (loanId) => {
+      state.activeBizLoanId = loanId;
+      switchBizLoanDetailTab('pay');
+      renderBizLoanDetail(loanId);
+      openModal('modal-bizloan-detail');
+    };
+
+    window.editActiveBizLoan = () => {
+      if (state.activeBizLoanId) openBizLoanFormModal(state.activeBizLoanId);
+    };
+
+    window.switchBizLoanDetailTab = (tab) => {
+      state.activeBizLoanDetailTab = tab;
+      ['pay', 'schedule', 'history'].forEach(t => {
+        document.getElementById(`bldet-tab-${t}`).className = t === tab
+          ? 'py-2 rounded-xl text-xs font-extrabold bg-gold text-obsidian transition'
+          : 'py-2 rounded-xl text-xs font-bold bg-obsidian border border-borderDark text-gray-400 transition';
+        document.getElementById(`bldet-pane-${t}`).classList.toggle('hidden', t !== tab);
+      });
+    };
+
+    function renderBizLoanDetail(loanId) {
+      const l = state.bizLoans.find(x => x.id === loanId);
+      if (!l) return;
+
+      document.getElementById('bldet-name').textContent = l.name;
+      document.getElementById('bldet-type-badge').textContent = l.facilityType || 'Loan';
+      document.getElementById('bldet-meta').textContent = `${l.lender}${l.accountNo ? ' • A/C: ' + l.accountNo : ''} • Started: ${l.startDate || '-'}`;
+      document.getElementById('bldet-call-btn').classList.toggle('hidden', !l.lenderPhone);
+
+      const rem = Number(l.remainingBalance || 0);
+      const isSettled = rem <= 0.5;
+      const totalPay = Math.max(1, Number(l.totalPayable || 1));
+      const pct = isSettled ? 100 : Math.min(100, Math.round((Number(l.totalPaid || 0) / totalPay) * 100));
+
+      document.getElementById('bldet-principal').textContent = fmtShortRs(l.principal);
+      document.getElementById('bldet-interest').textContent = fmtShortRs(l.totalInterest);
+      document.getElementById('bldet-paid').textContent = fmtShortRs(l.totalPaid);
+      document.getElementById('bldet-remaining').textContent = fmtShortRs(rem);
+      document.getElementById('bldet-terms-text').textContent = `${l.paidTerms || 0} / ${l.totalTerms || 12} (${pct}%)`;
+      document.getElementById('bldet-due-text').textContent = isSettled ? 'SETTLED' : (l.nextDueDate || '-');
+      document.getElementById('bldet-progress-bar').style.width = `${pct}%`;
+      document.getElementById('bldet-rate-info').textContent = `${formatInterestModeBadge(l)} • ${l.frequency || 'Monthly'}`;
+
+      document.getElementById('bldet-var-rate-box').classList.add('hidden');
+      document.getElementById('bldet-btn-var-rate').classList.toggle('hidden', isSettled);
+      document.getElementById('bldet-pay-box').classList.toggle('hidden', isSettled);
+
+      document.getElementById('bldet-pay-amount').value = Math.min(rem, Number(l.emiAmount || 0)).toFixed(2);
+      document.getElementById('bldet-pay-penalty').value = '0';
+      document.getElementById('bldet-pay-rebate').value = '0';
+      document.getElementById('bldet-pay-date').value = todayISO();
+      document.getElementById('bldet-pay-note').value = '';
+      document.getElementById('bldet-log-expense').checked = true;
+
+      renderBizLoanScheduleTable(l);
+      renderBizLoanHistoryAndAudits(l);
+    }
+
+    function buildAmortizationSchedule(l) {
+      const totalTerms = Math.max(1, parseInt(l.totalTerms || '12', 10));
+      const paidTerms = Math.min(totalTerms, Math.max(0, parseInt(l.paidTerms || '0', 10)));
+      const emi = Number(l.emiAmount || 0);
+      const totalPay = Number(l.totalPayable || emi * totalTerms);
+      const freq = l.frequency || 'Monthly';
+      const customDays = Number(l.customDays || 10);
+      const startIso = l.startDate || todayISO();
+      const today = todayISO();
+
+      const rows = [];
+      let runningBal = totalPay;
+      for (let t = 1; t <= totalTerms; t++) {
+        const dueDate = t <= paidTerms
+          ? addTermDate(startIso, t, freq, customDays)
+          : addTermDate(l.nextDueDate || addTermDate(startIso, paidTerms + 1, freq, customDays), t - paidTerms - 1, freq, customDays);
+        const instAmt = t === totalTerms ? Math.max(0, Math.round(runningBal * 100) / 100) : emi;
+        runningBal = Math.max(0, Math.round((runningBal - instAmt) * 100) / 100);
+        const isPaid = t <= paidTerms;
+        const isOverdue = !isPaid && dueDate < today;
+        rows.push({ term: t, dueDate, installment: instAmt, balance: runningBal, status: isPaid ? 'PAID' : isOverdue ? 'OVERDUE' : 'UPCOMING' });
+      }
+      return rows;
+    }
+
+    function renderBizLoanScheduleTable(l) {
+      const tbody = document.getElementById('bldet-schedule-tbody');
+      if (!tbody) return;
+      const rows = buildAmortizationSchedule(l);
+      tbody.innerHTML = rows.map(r => {
+        const badge = r.status === 'PAID'
+          ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emeraldAcc/15 text-emeraldAcc">PAID</span>`
+          : r.status === 'OVERDUE'
+          ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-crimsonAcc/20 text-crimsonAcc">OVERDUE</span>`
+          : `<span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-card text-gray-400">DUE</span>`;
+        return `
+          <tr class="${r.status === 'PAID' ? 'opacity-65' : ''}">
+            <td class="py-2 px-2.5 font-mono font-bold text-gray-300">#${r.term}</td>
+            <td class="py-2 px-2 text-gray-200">${r.dueDate}</td>
+            <td class="py-2 px-2 text-right font-bold text-goldBright">${fmtShortRs(r.installment)}</td>
+            <td class="py-2 px-2 text-right text-gray-300">${fmtShortRs(r.balance)}</td>
+            <td class="py-2 px-2.5 text-center">${badge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderBizLoanHistoryAndAudits(l) {
+      const histEl = document.getElementById('bldet-history-list');
+      const ledger = [...(l.ledger || [])].reverse();
+      if (histEl) {
+        histEl.innerHTML = ledger.length === 0
+          ? `<p class="text-xs text-gray-500 text-center py-6">No installment payments recorded yet.</p>`
+          : ledger.map(p => `
+            <div class="bg-obsidian border border-borderDark rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold text-white">${p.kind || 'Installment'}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-card border border-borderDark text-gray-300">${p.method || 'Bank'}</span>
+                </div>
+                <p class="text-[10px] text-gray-400 mt-0.5">${p.payDate || fmtShortDate(p.date)}${p.note ? ' • ' + p.note : ''}</p>
+                ${(Number(p.penalty || 0) > 0 || Number(p.rebate || 0) > 0) ? `
+                  <p class="text-[10px] mt-0.5">
+                    ${Number(p.penalty || 0) > 0 ? `<span class="text-crimsonAcc mr-2">+Penalty: ${fmtRs(p.penalty)}</span>` : ''}
+                    ${Number(p.rebate || 0) > 0 ? `<span class="text-emeraldAcc">Rebate: -${fmtRs(p.rebate)}</span>` : ''}
+                  </p>` : ''}
+              </div>
+              <div class="text-right shrink-0 flex items-center gap-2">
+                <div>
+                  <p class="text-xs font-extrabold text-emeraldAcc">-${fmtRs(p.amount)}</p>
+                  <p class="text-[10px] text-gray-500">Bal: ${fmtShortRs(p.runningBalance)}</p>
+                </div>
+                <button onclick="reverseBizLoanPayment('${p.id}')" title="Reverse Entry" class="w-7 h-7 rounded-lg bg-crimsonAcc/15 text-crimsonAcc text-[11px] flex items-center justify-center">
+                  <i class="fa-solid fa-rotate-left"></i>
+                </button>
+              </div>
+            </div>
+          `).join('');
+      }
+
+      const auditWrap = document.getElementById('bldet-rate-audit-wrap');
+      const auditList = document.getElementById('bldet-rate-audit-list');
+      const audits = [...(l.rateHistory || [])].reverse();
+      if (auditWrap && auditList) {
+        auditWrap.classList.toggle('hidden', audits.length === 0);
+        auditList.innerHTML = audits.map(a => `
+          <div class="bg-obsidian border border-gold/25 rounded-xl p-2.5 text-[11px] space-y-0.5">
+            <div class="flex justify-between font-bold text-goldBright">
+              <span>Rate Adjusted (${fmtShortDate(a.date)})</span>
+              <span>EMI: ${fmtShortRs(a.oldEmi)} → ${fmtShortRs(a.newEmi)}</span>
+            </div>
+            <p class="text-gray-300">${a.summary || ''}</p>
+            ${a.reason ? `<p class="text-[10px] text-gray-400">Reason: ${a.reason}</p>` : ''}
+          </div>
+        `).join('');
+      }
+    }
+
+    window.toggleVariableRateBox = () => {
+      const box = document.getElementById('bldet-var-rate-box');
+      const l = state.bizLoans.find(x => x.id === state.activeBizLoanId);
+      if (!l) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        const remTerms = Math.max(1, Number(l.totalTerms || 12) - Number(l.paidTerms || 0));
+        document.getElementById('blvar-mode').value = l.interestMode === 'fixed' ? 'reducing_pa' : (l.interestMode || 'reducing_pa');
+        document.getElementById('blvar-val').value = l.interestMode !== 'fixed' ? (l.interestValue || '') : '';
+        document.getElementById('blvar-rem-terms').value = remTerms;
+        document.getElementById('blvar-reason').value = '';
+        previewVariableRateChange();
+      }
+    };
+
+    window.previewVariableRateChange = () => {
+      const l = state.bizLoans.find(x => x.id === state.activeBizLoanId);
+      if (!l) return null;
+      const mode = document.getElementById('blvar-mode').value;
+      const lbl = document.getElementById('blvar-val-lbl');
+      lbl.textContent = mode === 'fixed' ? 'Extra / Adj. Interest (Rs.) *' : mode === 'flat_pm' ? 'New Rate (% / Month) *' : 'New Rate (% p.a.) *';
+
+      const val = Number(document.getElementById('blvar-val').value || 0);
+      const remTerms = Math.max(1, parseInt(document.getElementById('blvar-rem-terms').value || '1', 10));
+      const remBal = Number(l.remainingBalance || 0);
+
+      if (mode === 'fixed') {
+        const newRemTotal = Math.max(0, remBal + val);
+        const newEmi = Math.round((newRemTotal / remTerms) * 100) / 100;
+        document.getElementById('blvar-preview-emi').textContent = `${fmtRs(newEmi)} (New Bal: ${fmtShortRs(newRemTotal)})`;
+        return { newRemTotal, newEmi, deltaInterest: val };
+      }
+
+      const sim = computeLoanScheduleMetrics({
+        principal: remBal,
+        interestMode: mode,
+        interestValue: val,
+        frequency: l.frequency,
+        customDays: l.customDays,
+        totalTerms: remTerms,
+        paidTerms: 0,
+        processingFee: 0
+      }, false);
+
+      document.getElementById('blvar-preview-emi').textContent = `${fmtRs(sim.emi)} (New Bal: ${fmtShortRs(sim.totalPayable)})`;
+      return { newRemTotal: sim.totalPayable, newEmi: sim.emi, deltaInterest: sim.totalInterest };
+    };
+
+    window.applyVariableRateChange = async () => {
+      const l = state.bizLoans.find(x => x.id === state.activeBizLoanId);
+      if (!l) return;
+      const mode = document.getElementById('blvar-mode').value;
+      const val = Number(document.getElementById('blvar-val').value || 0);
+      const remTerms = Math.max(1, parseInt(document.getElementById('blvar-rem-terms').value || '1', 10));
+      const reason = document.getElementById('blvar-reason').value.trim();
+
+      if (mode !== 'fixed' && val < 0) { showToast('Enter a valid interest rate', 'error'); return; }
+      const sim = previewVariableRateChange();
+      if (!sim || sim.newEmi <= 0) { showToast('Invalid recalculated installment', 'error'); return; }
+
+      const oldRateDesc = formatInterestModeBadge(l);
+      const newTotalTerms = Number(l.paidTerms || 0) + remTerms;
+      const newTotalInterest = Math.max(0, Math.round((Number(l.totalInterest || 0) + sim.deltaInterest) * 100) / 100);
+      const newTotalPayable = Math.round((Number(l.totalPaid || 0) + sim.newRemTotal) * 100) / 100;
+
+      const updatedTemp = { ...l, interestMode: mode, interestValue: mode === 'fixed' ? newTotalInterest : val, totalInterest: newTotalInterest };
+      const newRateDesc = formatInterestModeBadge(updatedTemp);
+
+      const rateHistory = Array.isArray(l.rateHistory) ? [...l.rateHistory] : [];
+      rateHistory.push({
+        date: Date.now(),
+        oldEmi: l.emiAmount,
+        newEmi: sim.newEmi,
+        summary: `${oldRateDesc} → ${newRateDesc} (${remTerms} terms left)`,
+        reason
+      });
+
+      await dbSave('bizLoans', {
+        interestMode: mode,
+        interestValue: mode === 'fixed' ? newTotalInterest : val,
+        totalInterest: newTotalInterest,
+        totalPayable: newTotalPayable,
+        remainingBalance: sim.newRemTotal,
+        totalTerms: newTotalTerms,
+        emiAmount: sim.newEmi,
+        rateHistory,
+        updatedAt: Date.now()
+      }, l.id);
+
+      renderBizLoanDetail(l.id);
+      showToast(`Interest rate updated! New EMI: ${fmtRs(sim.newEmi)}`);
+    };
+
+    window.fillFullLoanPayoff = () => {
+      const l = state.bizLoans.find(x => x.id === state.activeBizLoanId);
+      if (!l) return;
+      document.getElementById('bldet-pay-amount').value = Number(l.remainingBalance || 0).toFixed(2);
+      document.getElementById('bldet-pay-kind').value = 'Extra Principal';
+    };
+
+    window.recordBizLoanPayment = async () => {
+      const l = state.bizLoans.find(x => x.id === state.activeBizLoanId);
+      if (!l) return;
+
+      const amount = Math.max(0, Number(document.getElementById('bldet-pay-amount').value || 0));
+      const kind = document.getElementById('bldet-pay-kind').value;
+      const penalty = Math.max(0, Number(document.getElementById('bldet-pay-penalty').value || 0));
+      const rebate = Math.max(0, Number(document.getElementById('bldet-pay-rebate').value || 0));
+      const method = document.getElementById('bldet-pay-method').value;
+      const payDate = document.getElementById('bldet-pay-date').value || todayISO();
+      const note = document.getElementById('bldet-pay-note').value.trim();
+      const logExpense = document.getElementById('bldet-log-expense').checked;
+
+      if (amount <= 0 && rebate <= 0) { showToast('Enter payment amount!', 'error'); return; }
+
+      const prevRem = Number(l.remainingBalance || 0);
+      const balanceReduction = amount + rebate;
+      const newRemaining = Math.max(0, Math.round((prevRem - balanceReduction) * 100) / 100);
+      const newTotalPaid = Math.round((Number(l.totalPaid || 0) + amount) * 100) / 100;
+      const newTotalInterest = Math.max(0, Math.round((Number(l.totalInterest || 0) - rebate) * 100) / 100);
+      const newTotalPayable = Math.max(newTotalPaid, Math.round((Number(l.totalPayable || 0) - rebate) * 100) / 100);
+
+      let newPaidTerms = Number(l.paidTerms || 0);
+      let nextDueDate = l.nextDueDate || todayISO();
+      const totalTerms = Number(l.totalTerms || 12);
+
+      if (newRemaining <= 0.5) {
+        newPaidTerms = totalTerms;
+      } else if (kind === 'Regular Installment' || balanceReduction >= Number(l.emiAmount || 0) * 0.95) {
+        newPaidTerms = Math.min(totalTerms, newPaidTerms + 1);
+        nextDueDate = addTermDate(nextDueDate, 1, l.frequency || 'Monthly', l.customDays || 10);
+      }
+
+      const now = Date.now();
+      const payTs = new Date(payDate + 'T12:00:00').getTime();
+      let txId = null;
+      const totalCashOut = amount + penalty;
+
+      if (logExpense && totalCashOut > 0) {
+        txId = await dbSave('transactions', {
+          type: 'expense',
+          title: `Loan Payment: ${l.lender} (${l.name})`,
+          category: 'Loan & Leasing',
+          amount: totalCashOut,
+          note: `${kind} • ${method}${note ? ' • ' + note : ''}`,
+          createdAt: payTs,
+          auto: true
+        });
+      }
+
+      const ledger = Array.isArray(l.ledger) ? [...l.ledger] : [];
+      ledger.push({
+        id: 'lp_' + now,
+        date: now,
+        payDate,
+        kind,
+        amount,
+        penalty,
+        rebate,
+        method,
+        note,
+        runningBalance: newRemaining,
+        termAfter: newPaidTerms,
+        prevDueDate: l.nextDueDate,
+        txId
+      });
+
+      await dbSave('bizLoans', {
+        totalPaid: newTotalPaid,
+        totalInterest: newTotalInterest,
+        totalPayable: newTotalPayable,
+        remainingBalance: newRemaining,
+        paidTerms: newPaidTerms,
+        nextDueDate,
+        ledger,
+        updatedAt: now
+      }, l.id);
+
+      renderBizLoanDetail(l.id);
+      showToast(newRemaining <= 0.5 ? `🎉 ${l.name} fully settled!` : `Payment recorded! Balance: ${fmtRs(newRemaining)}`);
+    };
+
+    window.reverseBizLoanPayment = (payId) => {
+      const l = state.bizLoans.find(x => x.id === state.activeBizLoanId);
+      if (!l) return;
+      const entry = (l.ledger || []).find(p => p.id === payId);
+      if (!entry) return;
+
+      showConfirm('Reverse Loan Payment?', `Undo payment of ${fmtRs(entry.amount)} from ${entry.payDate}?`, async () => {
+        const balanceRestore = Number(entry.amount || 0) + Number(entry.rebate || 0);
+        const newRemaining = Math.round((Number(l.remainingBalance || 0) + balanceRestore) * 100) / 100;
+        const newTotalPaid = Math.max(0, Math.round((Number(l.totalPaid || 0) - Number(entry.amount || 0)) * 100) / 100);
+        const newTotalInterest = Math.round((Number(l.totalInterest || 0) + Number(entry.rebate || 0)) * 100) / 100;
+        const newTotalPayable = Math.round((Number(l.totalPayable || 0) + Number(entry.rebate || 0)) * 100) / 100;
+        const newPaidTerms = Math.max(0, Number(l.paidTerms || 0) - 1);
+        const restoredDue = entry.prevDueDate || l.nextDueDate;
+        const newLedger = (l.ledger || []).filter(p => p.id !== payId);
+
+        if (entry.txId) await dbDelete('transactions', entry.txId);
+
+        await dbSave('bizLoans', {
+          totalPaid: newTotalPaid,
+          totalInterest: newTotalInterest,
+          totalPayable: newTotalPayable,
+          remainingBalance: newRemaining,
+          paidTerms: newPaidTerms,
+          nextDueDate: restoredDue,
+          ledger: newLedger,
+          updatedAt: Date.now()
+        }, l.id);
+
+        renderBizLoanDetail(l.id);
+        showToast('Loan payment reversed!');
+      });
+    };
+
+    window.callLoanLender = () => {
+      const l = state.bizLoans.find(x => x.id === state.activeBizLoanId);
+      if (l && l.lenderPhone) window.location.href = `tel:${l.lenderPhone}`;
+    };
+
+    window.shareBizLoanWhatsApp = () => {
+      const l = state.bizLoans.find(x => x.id === state.activeBizLoanId);
+      if (!l) return;
+      const shopName = state.settings.shopName || 'Lakmal Booshop';
+      const msg = [
+        `*LOAN FACILITY STATEMENT — ${shopName}*`,
+        `Lender: *${l.lender}* (${l.facilityType || 'Loan'})`,
+        `Facility: ${l.name}${l.accountNo ? ' | A/C: ' + l.accountNo : ''}`,
+        `--------------------------`,
+        `Principal: ${fmtRs(l.principal)}`,
+        `Interest: ${fmtRs(l.totalInterest)} (${formatInterestModeBadge(l)})`,
+        `Installment: ${fmtRs(l.emiAmount)} (${l.frequency})`,
+        `Terms Paid: ${l.paidTerms || 0} / ${l.totalTerms || 12}`,
+        `Total Paid: ${fmtRs(l.totalPaid)}`,
+        `*REMAINING BALANCE: ${fmtRs(l.remainingBalance)}*`,
+        Number(l.remainingBalance || 0) > 0.5 ? `Next Due Date: *${l.nextDueDate}*` : `Status: *FULLY SETTLED*`,
+        `--------------------------`,
+        `Generated on ${fmtShortDate(Date.now())}`
+      ].join('\n');
+      window.open(`https://wa.me/${formatPhoneForWA(l.lenderPhone || '')}?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    window.exportBizLoanCSV = () => {
+      const l = state.bizLoans.find(x => x.id === state.activeBizLoanId);
+      if (!l) return;
+      const shopName = state.settings.shopName || 'Lakmal Booshop';
+      const rows = [
+        ['OFFICIAL LOAN REPAYMENT LEDGER', shopName],
+        ['Lender / Bank', l.lender, 'Facility Type', l.facilityType || 'Loan'],
+        ['Loan Title', l.name, 'Account / Lease #', l.accountNo || '-'],
+        ['Principal (Rs.)', Number(l.principal || 0).toFixed(2), 'Interest Mode', formatInterestModeBadge(l)],
+        ['Total Interest (Rs.)', Number(l.totalInterest || 0).toFixed(2), 'Total Payable (Rs.)', Number(l.totalPayable || 0).toFixed(2)],
+        ['Total Paid (Rs.)', Number(l.totalPaid || 0).toFixed(2), 'Remaining Balance (Rs.)', Number(l.remainingBalance || 0).toFixed(2)],
+        ['Frequency', l.frequency, 'Terms Paid', `${l.paidTerms || 0} of ${l.totalTerms || 12}`],
+        [],
+        ['DATE', 'PAYMENT TYPE', 'AMOUNT PAID (Rs.)', 'PENALTY (Rs.)', 'REBATE (Rs.)', 'METHOD', 'REFERENCE / NOTE', 'RUNNING BALANCE (Rs.)'],
+        ...(l.ledger || []).map(p => [
+          p.payDate || fmtShortDate(p.date),
+          p.kind || 'Installment',
+          Number(p.amount || 0).toFixed(2),
+          Number(p.penalty || 0).toFixed(2),
+          Number(p.rebate || 0).toFixed(2),
+          p.method || 'Bank',
+          `"${(p.note || '').replace(/"/g, '""')}"`,
+          Number(p.runningBalance || 0).toFixed(2)
+        ])
+      ];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Loan_Ledger_${(l.lender || 'Bank').replace(/\s+/g, '_')}_${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Official Loan CSV Ledger downloaded!');
+    };
+
+    window.printBizLoanSchedule = () => {
+      const l = state.bizLoans.find(x => x.id === state.activeBizLoanId);
+      if (!l) return;
+      const shopName = state.settings.shopName || 'Lakmal Booshop';
+      const scheduleRows = buildAmortizationSchedule(l);
+      const ledgerRows = l.ledger || [];
+      const auditRows = l.rateHistory || [];
+      const isSettled = Number(l.remainingBalance || 0) <= 0.5;
+
+      const container = document.getElementById('print-report-container');
+      container.innerHTML = `
+        <div style="max-width:780px;margin:0 auto;font-family:'Inter',Arial,sans-serif;color:#111827;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #111827;padding-bottom:12px;margin-bottom:16px;">
+            <div>
+              <h1 style="font-size:21px;font-weight:800;margin:0;text-transform:uppercase;">${shopName}</h1>
+              <p style="font-size:11px;color:#374151;margin:3px 0;">${state.settings.shopAddress || ''} ${state.settings.shopPhone ? '• Tel: ' + state.settings.shopPhone : ''}</p>
+            </div>
+            <div style="text-align:right;">
+              <h2 style="font-size:15px;font-weight:800;margin:0;color:#111827;">OFFICIAL LOAN STATEMENT & LEDGER</h2>
+              <p style="font-size:11px;color:#374151;margin:3px 0;">Statement Date: <b>${fmtShortDate(Date.now())}</b></p>
+              <span style="display:inline-block;padding:2px 8px;font-size:10px;font-weight:700;border:1px solid #111827;border-radius:4px;">
+                STATUS: ${isSettled ? 'FULLY SETTLED' : 'ACTIVE FACILITY'}
+              </span>
+            </div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:16px;">
+            <tr>
+              <td style="border:1px solid #d1d5db;padding:7px;width:50%;"><b>Lender / Financial Institution:</b> ${l.lender}</td>
+              <td style="border:1px solid #d1d5db;padding:7px;width:50%;"><b>Facility Type:</b> ${l.facilityType || 'Bank Loan'}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d1d5db;padding:7px;"><b>Facility Title / Purpose:</b> ${l.name}</td>
+              <td style="border:1px solid #d1d5db;padding:7px;"><b>Account / Lease Reference #:</b> ${l.accountNo || 'N/A'}</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d1d5db;padding:7px;"><b>Sanction / Start Date:</b> ${l.startDate || '-'}</td>
+              <td style="border:1px solid #d1d5db;padding:7px;"><b>Repayment Frequency:</b> ${l.frequency || 'Monthly'} (${l.paidTerms || 0} of ${l.totalTerms || 12} Terms Paid)</td>
+            </tr>
+            <tr>
+              <td style="border:1px solid #d1d5db;padding:7px;"><b>Interest Structure:</b> ${formatInterestModeBadge(l)}</td>
+              <td style="border:1px solid #d1d5db;padding:7px;"><b>Scheduled Installment (EMI):</b> ${fmtRs(l.emiAmount)}</td>
+            </tr>
+          </table>
+
+          <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:18px;background:#f9fafb;">
+            <tr>
+              <td style="border:1px solid #9ca3af;padding:9px;text-align:center;">
+                <div style="font-size:10px;color:#4b5563;">PRINCIPAL SANCTIONED</div>
+                <div style="font-size:13px;font-weight:800;margin-top:2px;">${fmtRs(l.principal)}</div>
+              </td>
+              <td style="border:1px solid #9ca3af;padding:9px;text-align:center;">
+                <div style="font-size:10px;color:#4b5563;">TOTAL INTEREST & FEES</div>
+                <div style="font-size:13px;font-weight:800;margin-top:2px;">${fmtRs(Number(l.totalInterest || 0) + Number(l.processingFee || 0))}</div>
+              </td>
+              <td style="border:1px solid #9ca3af;padding:9px;text-align:center;">
+                <div style="font-size:10px;color:#065f46;">TOTAL REPAID TO DATE</div>
+                <div style="font-size:13px;font-weight:800;color:#065f46;margin-top:2px;">${fmtRs(l.totalPaid)}</div>
+              </td>
+              <td style="border:1px solid #9ca3af;padding:9px;text-align:center;background:#fef2f2;">
+                <div style="font-size:10px;color:#991b1b;font-weight:700;">OUTSTANDING BALANCE</div>
+                <div style="font-size:13px;font-weight:800;color:#991b1b;margin-top:2px;">${fmtRs(l.remainingBalance)}</div>
+              </td>
+            </tr>
+          </table>
+
+          <h3 style="font-size:12px;font-weight:800;text-transform:uppercase;margin:0 0 6px 0;border-bottom:1px solid #d1d5db;padding-bottom:4px;">
+            1. Chronological Repayment Ledger (${ledgerRows.length} Recorded Payments)
+          </h3>
+          <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:18px;">
+            <thead>
+              <tr style="background:#f3f4f6;">
+                <th style="border:1px solid #d1d5db;padding:6px;text-align:left;">#</th>
+                <th style="border:1px solid #d1d5db;padding:6px;text-align:left;">Payment Date</th>
+                <th style="border:1px solid #d1d5db;padding:6px;text-align:left;">Transaction Type</th>
+                <th style="border:1px solid #d1d5db;padding:6px;text-align:left;">Method / Ref</th>
+                <th style="border:1px solid #d1d5db;padding:6px;text-align:right;">Amount Paid</th>
+                <th style="border:1px solid #d1d5db;padding:6px;text-align:right;">Penalty / Rebate</th>
+                <th style="border:1px solid #d1d5db;padding:6px;text-align:right;">Closing Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ledgerRows.length === 0 ? `<tr><td colspan="7" style="border:1px solid #d1d5db;padding:8px;text-align:center;color:#6b7280;">No installment payments recorded in ledger yet.</td></tr>` :
+                ledgerRows.map((p, idx) => `
+                  <tr>
+                    <td style="border:1px solid #d1d5db;padding:5px;">${idx + 1}</td>
+                    <td style="border:1px solid #d1d5db;padding:5px;">${p.payDate || fmtShortDate(p.date)}</td>
+                    <td style="border:1px solid #d1d5db;padding:5px;">${p.kind || 'Installment'}</td>
+                    <td style="border:1px solid #d1d5db;padding:5px;">${p.method || 'Bank'}${p.note ? ' (' + p.note + ')' : ''}</td>
+                    <td style="border:1px solid #d1d5db;padding:5px;text-align:right;font-weight:700;">${fmtRs(p.amount)}</td>
+                    <td style="border:1px solid #d1d5db;padding:5px;text-align:right;">
+                      ${Number(p.penalty || 0) > 0 ? '+' + fmtShortRs(p.penalty) : ''}${Number(p.rebate || 0) > 0 ? ' -' + fmtShortRs(p.rebate) : (!p.penalty && !p.rebate ? '-' : '')}
+                    </td>
+                    <td style="border:1px solid #d1d5db;padding:5px;text-align:right;font-weight:700;">${fmtRs(p.runningBalance)}</td>
+                  </tr>
+                `).join('')}
+            </tbody>
+          </table>
+
+          ${auditRows.length > 0 ? `
+            <h3 style="font-size:12px;font-weight:800;text-transform:uppercase;margin:0 0 6px 0;border-bottom:1px solid #d1d5db;padding-bottom:4px;">
+              2. Interest Rate Revision & Restructuring Log
+            </h3>
+            <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:18px;">
+              <thead>
+                <tr style="background:#f3f4f6;">
+                  <th style="border:1px solid #d1d5db;padding:5px;text-align:left;">Date</th>
+                  <th style="border:1px solid #d1d5db;padding:5px;text-align:left;">Rate Change Details</th>
+                  <th style="border:1px solid #d1d5db;padding:5px;text-align:left;">Reason</th>
+                  <th style="border:1px solid #d1d5db;padding:5px;text-align:right;">Revised EMI</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${auditRows.map(a => `
+                  <tr>
+                    <td style="border:1px solid #d1d5db;padding:5px;">${fmtShortDate(a.date)}</td>
+                    <td style="border:1px solid #d1d5db;padding:5px;">${a.summary || ''}</td>
+                    <td style="border:1px solid #d1d5db;padding:5px;">${a.reason || '-'}</td>
+                    <td style="border:1px solid #d1d5db;padding:5px;text-align:right;font-weight:700;">${fmtRs(a.newEmi)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          ` : ''}
+
+          <h3 style="font-size:12px;font-weight:800;text-transform:uppercase;margin:0 0 6px 0;border-bottom:1px solid #d1d5db;padding-bottom:4px;">
+            ${auditRows.length > 0 ? '3' : '2'}. Repayment Schedule Overview (${scheduleRows.length} Terms)
+          </h3>
+          <table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:24px;">
+            <thead>
+              <tr style="background:#f3f4f6;">
+                <th style="border:1px solid #d1d5db;padding:5px;text-align:left;">Term #</th>
+                <th style="border:1px solid #d1d5db;padding:5px;text-align:left;">Scheduled Due Date</th>
+                <th style="border:1px solid #d1d5db;padding:5px;text-align:right;">Installment Amount</th>
+                <th style="border:1px solid #d1d5db;padding:5px;text-align:right;">Projected Balance</th>
+                <th style="border:1px solid #d1d5db;padding:5px;text-align:center;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${scheduleRows.slice(0, 60).map(r => `
+                <tr>
+                  <td style="border:1px solid #d1d5db;padding:4px 6px;">#${r.term}</td>
+                  <td style="border:1px solid #d1d5db;padding:4px 6px;">${r.dueDate}</td>
+                  <td style="border:1px solid #d1d5db;padding:4px 6px;text-align:right;">${fmtRs(r.installment)}</td>
+                  <td style="border:1px solid #d1d5db;padding:4px 6px;text-align:right;">${fmtRs(r.balance)}</td>
+                  <td style="border:1px solid #d1d5db;padding:4px 6px;text-align:center;font-weight:700;">${r.status}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div style="display:flex;justify-content:space-between;margin-top:34px;font-size:11px;">
+            <div style="width:42%;border-top:1px solid #374151;padding-top:6px;text-align:center;">
+              Authorized Signatory & Company Stamp<br/><span style="font-size:10px;color:#6b7280;">${shopName}</span>
+            </div>
+            <div style="width:42%;border-top:1px solid #374151;padding-top:6px;text-align:center;">
+              Verified By / Bank Officer Acknowledgement<br/><span style="font-size:10px;color:#6b7280;">Date & Signature</span>
+            </div>
+          </div>
+          <p style="text-align:center;font-size:9.5px;color:#6b7280;margin-top:20px;">
+            Lakmal Booshop POS • Developed by Charuka
+          </p>
+        </div>
+      `;
+      window.print();
+    };
+
+    window.printAllLoansPortfolioStatement = () => {
+      const loans = state.bizLoans || [];
+      if (loans.length === 0) { showToast('No loan facilities to print', 'error'); return; }
+      const shopName = state.settings.shopName || 'Lakmal Booshop';
+      const totalPrincipal = loans.reduce((s, l) => s + Number(l.principal || 0), 0);
+      const totalInterest = loans.reduce((s, l) => s + Number(l.totalInterest || 0), 0);
+      const totalPaid = loans.reduce((s, l) => s + Number(l.totalPaid || 0), 0);
+      const totalRem = loans.reduce((s, l) => s + Number(l.remainingBalance || 0), 0);
+
+      const container = document.getElementById('print-report-container');
+      container.innerHTML = `
+        <div style="max-width:780px;margin:0 auto;font-family:'Inter',Arial,sans-serif;color:#111827;">
+          <div style="display:flex;justify-content:space-between;border-bottom:2.5px solid #111827;padding-bottom:10px;margin-bottom:16px;">
+            <div>
+              <h1 style="font-size:20px;font-weight:800;margin:0;text-transform:uppercase;">${shopName}</h1>
+              <p style="font-size:11px;color:#374151;margin:2px 0;">${state.settings.shopAddress || ''} ${state.settings.shopPhone ? '• ' + state.settings.shopPhone : ''}</p>
+            </div>
+            <div style="text-align:right;">
+              <h2 style="font-size:14px;font-weight:800;margin:0;">BUSINESS LOAN & LIABILITY PORTFOLIO</h2>
+              <p style="font-size:11px;color:#374151;margin:2px 0;">As of: <b>${fmtShortDate(Date.now())}</b></p>
+            </div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:16px;background:#f9fafb;">
+            <tr>
+              <td style="border:1px solid #9ca3af;padding:8px;"><b>Total Sanctioned Principal:</b><br/>${fmtRs(totalPrincipal)}</td>
+              <td style="border:1px solid #9ca3af;padding:8px;"><b>Total Interest & Charges:</b><br/>${fmtRs(totalInterest)}</td>
+              <td style="border:1px solid #9ca3af;padding:8px;"><b>Total Repaid to Date:</b><br/>${fmtRs(totalPaid)}</td>
+              <td style="border:1px solid #9ca3af;padding:8px;background:#fef2f2;"><b>Total Net Liability:</b><br/><span style="color:#991b1b;font-weight:800;">${fmtRs(totalRem)}</span></td>
+            </tr>
+          </table>
+
+          <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:24px;">
+            <thead>
+              <tr style="background:#f3f4f6;">
+                <th style="border:1px solid #d1d5db;padding:6px;text-align:left;">Lender / Bank</th>
+                <th style="border:1px solid #d1d5db;padding:6px;text-align:left;">Facility & A/C #</th>
+                <th style="border:1px solid #d1d5db;padding:6px;text-align:left;">Freq / Rate</th>
+                <th style="border:1px solid #d1d5db;padding:6px;text-align:right;">EMI</th>
+                <th style="border:1px solid #d1d5db;padding:6px;text-align:right;">Paid</th>
+                <th style="border:1px solid #d1d5db;padding:6px;text-align:right;">Balance</th>
+                <th style="border:1px solid #d1d5db;padding:6px;text-align:center;">Next Due</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${loans.map(l => `
+                <tr>
+                  <td style="border:1px solid #d1d5db;padding:5px;font-weight:700;">${l.lender}</td>
+                  <td style="border:1px solid #d1d5db;padding:5px;">${l.name}${l.accountNo ? '<br/><span style="font-size:9px;color:#4b5563;">A/C: ' + l.accountNo + '</span>' : ''}</td>
+                  <td style="border:1px solid #d1d5db;padding:5px;">${l.frequency}<br/><span style="font-size:9px;color:#4b5563;">${formatInterestModeBadge(l)}</span></td>
+                  <td style="border:1px solid #d1d5db;padding:5px;text-align:right;">${fmtRs(l.emiAmount)}</td>
+                  <td style="border:1px solid #d1d5db;padding:5px;text-align:right;color:#065f46;">${fmtRs(l.totalPaid)}</td>
+                  <td style="border:1px solid #d1d5db;padding:5px;text-align:right;font-weight:700;">${fmtRs(l.remainingBalance)}</td>
+                  <td style="border:1px solid #d1d5db;padding:5px;text-align:center;">${Number(l.remainingBalance || 0) <= 0.5 ? 'SETTLED' : (l.nextDueDate || '-')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div style="display:flex;justify-content:space-between;margin-top:34px;font-size:11px;">
+            <div style="width:42%;border-top:1px solid #374151;padding-top:6px;text-align:center;">
+              Authorized Signatory & Stamp<br/><span style="font-size:10px;color:#6b7280;">${shopName}</span>
+            </div>
+            <div style="width:42%;border-top:1px solid #374151;padding-top:6px;text-align:center;">
+              Bank / Auditor Verification<br/><span style="font-size:10px;color:#6b7280;">Date & Signature</span>
+            </div>
+          </div>
+        </div>
+      `;
+      window.print();
+    };
+
     // ==================== TAB 5: ACCOUNTS & REPORTS ====================
     window.setAccountPeriod = (period) => {
       state.accountPeriod = period;
@@ -3164,7 +4584,8 @@
         products: state.products,
         customers: state.customers,
         bills: state.bills,
-        transactions: state.transactions
+        transactions: state.transactions,
+        bizLoans: state.bizLoans
       };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -3188,6 +4609,7 @@
           for (const c of (data.customers || [])) await dbSave('customers', c, c.id);
           for (const b of (data.bills || [])) await dbSave('bills', b, b.id);
           for (const t of (data.transactions || [])) await dbSave('transactions', t, t.id);
+          for (const l of (data.bizLoans || [])) await dbSave('bizLoans', l, l.id);
           closeModal('modal-settings');
           showToast('Backup restored successfully!');
         } catch (err) {
@@ -3199,11 +4621,12 @@
     };
 
     window.confirmClearAllData = () => {
-      showConfirm('Clear ALL Data?', 'This will permanently delete all products, customers, bills, and accounts.', async () => {
+      showConfirm('Clear ALL Data?', 'This will permanently delete all products, customers, bills, loans, and accounts.', async () => {
         for (const p of [...state.products]) await dbDelete('products', p.id);
         for (const c of [...state.customers]) await dbDelete('customers', c.id);
         for (const b of [...state.bills]) await dbDelete('bills', b.id);
         for (const t of [...state.transactions]) await dbDelete('transactions', t.id);
+        for (const l of [...state.bizLoans]) await dbDelete('bizLoans', l.id);
         closeModal('modal-settings');
         showToast('All data cleared!');
       });
