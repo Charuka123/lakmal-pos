@@ -662,21 +662,35 @@
         <h3 class="text-sm font-bold text-white flex items-center gap-2">
           <i class="fa-solid fa-receipt text-gold"></i> Bill Receipt
         </h3>
-        <div class="flex items-center gap-2">
-          <button id="btn-void-bill" onclick="confirmVoidActiveBill()" class="hidden px-2.5 py-1 rounded-lg bg-crimsonAcc/15 border border-crimsonAcc/30 text-crimsonAcc text-[11px] font-bold">
-            <i class="fa-solid fa-ban mr-1"></i> Void Bill
+        <button onclick="closeModal('modal-receipt')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- Manager Actions Strip -->
+      <div class="px-3.5 py-2 bg-obsidian/80 border-b border-borderDark flex items-center justify-between gap-1.5">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1">
+          <i class="fa-solid fa-shield-halved text-gold"></i> Manager
+        </span>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-correct-bill" onclick="startBillCorrection()" class="px-2.5 py-1.5 rounded-lg bg-gold/15 border border-gold/40 text-goldBright text-[11px] font-bold active:scale-95 transition">
+            <i class="fa-solid fa-pen-to-square mr-1"></i> Correct
           </button>
-          <button onclick="closeModal('modal-receipt')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+          <button id="btn-void-bill" onclick="confirmVoidActiveBill()" class="px-2.5 py-1.5 rounded-lg bg-amberAcc/15 border border-amberAcc/40 text-amberAcc text-[11px] font-bold active:scale-95 transition">
+            <i class="fa-solid fa-ban mr-1"></i> Void
+          </button>
+          <button id="btn-delete-bill" onclick="confirmDeleteActiveBill()" class="px-2.5 py-1.5 rounded-lg bg-crimsonAcc/15 border border-crimsonAcc/40 text-crimsonAcc text-[11px] font-bold active:scale-95 transition">
+            <i class="fa-solid fa-trash-can mr-1"></i> Delete
+          </button>
         </div>
       </div>
 
-      <div class="p-4 overflow-y-auto flex-1 bg-obsidian/60">
+      <div class="p-4 overflow-y-auto flex-1 bg-obsidian/60 space-y-3">
         <div id="receipt-capture-area" class="thermal-paper p-4 rounded-sm text-xs leading-relaxed">
           <div class="text-center border-b border-dashed border-gray-400 pb-2 mb-2">
             <div id="rec-shop-name" class="font-bold text-base uppercase tracking-tight">Lakmal Booshop</div>
             <div id="rec-shop-address" class="text-[10px] text-gray-700"></div>
             <div id="rec-shop-phone" class="text-[10px] text-gray-700"></div>
             <div id="rec-void-banner" class="hidden mt-1 bg-red-600 text-white font-bold text-[10px] py-0.5 rounded">*** VOIDED / CANCELLED ***</div>
+            <div id="rec-revised-banner" class="hidden mt-1 bg-amber-100 text-amber-900 border border-amber-400 font-bold text-[10px] py-0.5 rounded">*** REVISED BILL (v1) ***</div>
           </div>
 
           <div class="text-[11px] space-y-0.5 border-b border-dashed border-gray-400 pb-2 mb-2">
@@ -710,6 +724,15 @@
           <div class="text-center border-t border-dashed border-gray-400 mt-3 pt-2 text-[10px] text-gray-700">
             <p id="rec-footer"></p>
           </div>
+        </div>
+
+        <!-- Collapsible Correction History Card -->
+        <div id="rec-correction-history-wrap" class="hidden bg-card border border-gold/30 rounded-2xl overflow-hidden">
+          <button type="button" onclick="toggleReceiptCorrectionHistory()" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-bold text-goldBright">
+            <span><i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Correction History (<span id="rec-correction-count">0</span>)</span>
+            <i id="rec-correction-chevron" class="fa-solid fa-chevron-down text-[10px] transition-transform"></i>
+          </button>
+          <div id="rec-correction-history-list" class="hidden px-3.5 pb-3 space-y-2 border-t border-borderDark pt-2.5"></div>
         </div>
       </div>
 
@@ -986,6 +1009,27 @@
           <button onclick="openManageServicesModal()" class="px-3 py-2 rounded-xl bg-gold/15 border border-gold/40 text-goldBright font-bold text-[11px] shrink-0 active:scale-95 transition">
             Manage
           </button>
+        </div>
+
+        <!-- Shop Manager Security & Audit Trail Card -->
+        <div class="bg-gradient-to-br from-obsidian to-[#1c1517] border border-gold/40 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+              <i class="fa-solid fa-shield-halved text-gold"></i> Shop Manager Security
+            </h4>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emeraldAcc/15 text-emeraldAcc">Cloud Synced</span>
+          </div>
+          <p class="text-[10px] text-gray-400 leading-relaxed">
+            Protect Bill Corrections, Voids, Deletions, and Reversals with a separate Shop Manager Password.
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openManagerSecurityModal()" class="py-2.5 px-2 rounded-xl bg-gold/15 border border-gold/40 text-goldBright font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <i class="fa-solid fa-key"></i> Password & Rules
+            </button>
+            <button onclick="openAuditLogModal()" class="py-2.5 px-2 rounded-xl bg-card border border-borderDark text-gray-200 font-bold text-[11px] flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <i class="fa-solid fa-clipboard-list text-gold"></i> Audit Log
+            </button>
+          </div>
         </div>
 
         <!-- Install App on Phone / APK Assets Card -->
@@ -1537,6 +1581,254 @@
     </div>
   </div>
 
+  <!-- 13. UNIVERSAL MANAGER AUTHORIZATION MODAL -->
+  <div id="modal-manager-auth" class="modal-backdrop fixed inset-0 z-[65] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-gold/40 rounded-3xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-gold/15 text-goldBright flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h3 id="mauth-title" class="text-sm font-extrabold text-white">Manager Authorization</h3>
+            <p id="mauth-subtitle" class="text-[11px] text-gray-400 mt-0.5">Enter Shop Manager Password to continue</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-manager-auth')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Manager Password *</label>
+          <div class="relative">
+            <input id="mauth-password" type="password" placeholder="Enter Manager Password" onkeydown="if(event.key==='Enter') submitManagerAuth()"
+              class="w-full bg-obsidian border border-borderDark rounded-xl pl-3.5 pr-10 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-gold" />
+            <button type="button" onclick="togglePasswordVisibility('mauth-password', 'mauth-eye')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gold text-xs">
+              <i id="mauth-eye" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="mauth-reason-wrap" class="hidden">
+          <label class="text-[11px] text-amberAcc font-semibold block mb-1">Mandatory Reason *</label>
+          <input id="mauth-reason" type="text" placeholder="Enter reason for audit log..." onkeydown="if(event.key==='Enter') submitManagerAuth()"
+            class="w-full bg-obsidian border border-borderDark rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-gold" />
+        </div>
+
+        <p id="mauth-error" class="hidden text-[11px] font-bold text-crimsonAcc bg-crimsonAcc/10 border border-crimsonAcc/30 rounded-xl px-3 py-2"></p>
+      </div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button onclick="closeModal('modal-manager-auth')" class="flex-1 py-2.5 rounded-xl bg-obsidian text-gray-300 text-xs font-bold">Cancel</button>
+        <button onclick="submitManagerAuth()" class="flex-1 py-2.5 rounded-xl gold-gradient text-obsidian text-xs font-extrabold shadow-lg active:scale-95 transition">Authorize</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 14. MANAGER SECURITY SETTINGS MODAL (PASSWORD & RULES) -->
+  <div id="modal-manager-security" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-key text-gold"></i> Manager Password & Rules
+        </h3>
+        <button onclick="closeModal('modal-manager-security')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 flex-1">
+        <!-- Change Password Section -->
+        <div class="bg-obsidian border border-borderDark rounded-2xl p-3.5 space-y-2.5">
+          <h4 class="text-xs font-extrabold text-goldBright flex items-center gap-1.5">
+            <i class="fa-solid fa-lock"></i> Change Manager Password
+          </h4>
+          <p class="text-[10px] text-gray-400">Default password is <b>1991</b>. Synced to Cloud across all shop devices.</p>
+          <div>
+            <label class="text-[10px] text-gray-400 block mb-1">Current Password *</label>
+            <input id="msec-cur-pw" type="password" placeholder="Current password" class="w-full bg-card border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">New Password (min 4) *</label>
+              <input id="msec-new-pw" type="password" placeholder="New password" class="w-full bg-card border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Confirm New *</label>
+              <input id="msec-confirm-pw" type="password" placeholder="Confirm password" class="w-full bg-card border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+          <button onclick="saveNewManagerPassword()" class="w-full py-2.5 rounded-xl gold-gradient text-obsidian font-extrabold text-xs active:scale-95 transition">
+            Update Manager Password
+          </button>
+        </div>
+
+        <!-- Protection Rules Section -->
+        <div class="bg-obsidian border border-borderDark rounded-2xl p-3.5 space-y-2.5">
+          <h4 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-sliders text-gold"></i> Configurable Protection Rules
+          </h4>
+          <p class="text-[10px] text-gray-400">
+            Note: <b>Bill Correction</b>, <b>Void Bill</b>, <b>Permanent Bill Delete</b>, and <b>Clear All Data</b> are always Manager-Protected.
+          </p>
+          <div class="space-y-2 pt-1">
+            <label class="flex items-center justify-between gap-2 bg-card border border-borderDark rounded-xl p-2.5 cursor-pointer">
+              <span class="text-xs text-gray-200 font-medium">Protect Product Deletion</span>
+              <input id="msec-rule-prod" type="checkbox" class="accent-gold w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between gap-2 bg-card border border-borderDark rounded-xl p-2.5 cursor-pointer">
+              <span class="text-xs text-gray-200 font-medium">Protect Customer Deletion</span>
+              <input id="msec-rule-cust" type="checkbox" class="accent-gold w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between gap-2 bg-card border border-borderDark rounded-xl p-2.5 cursor-pointer">
+              <span class="text-xs text-gray-200 font-medium">Protect Expense / Income Deletion</span>
+              <input id="msec-rule-exp" type="checkbox" class="accent-gold w-4 h-4" />
+            </label>
+            <label class="flex items-center justify-between gap-2 bg-card border border-borderDark rounded-xl p-2.5 cursor-pointer">
+              <span class="text-xs text-gray-200 font-medium">Protect Loan Reversal & Deletion</span>
+              <input id="msec-rule-loan" type="checkbox" class="accent-gold w-4 h-4" />
+            </label>
+          </div>
+          <button onclick="saveManagerRules()" class="w-full py-2.5 rounded-xl bg-emeraldAcc text-obsidian font-extrabold text-xs active:scale-95 transition">
+            Save Protection Rules
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15. ADVANCED BILL CORRECTION MODAL -->
+  <div id="modal-bill-correction" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[94vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square text-gold"></i> Correct Bill <span id="bcorr-bill-no" class="text-goldBright"></span>
+          </h3>
+          <p class="text-[10px] text-gray-400">Stock, Customer Balance & Accounts auto-reconcile on save</p>
+        </div>
+        <button onclick="closeModal('modal-bill-correction')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3.5 flex-1">
+        <!-- Customer Selection -->
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Customer</label>
+          <select id="bcorr-customer" onchange="updateBillCorrectionTotals()" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold"></select>
+        </div>
+
+        <!-- Editable Items List -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold text-gray-300 uppercase tracking-wider">Bill Items</label>
+            <span id="bcorr-item-count" class="text-[10px] text-goldBright font-bold">0 items</span>
+          </div>
+          <div id="bcorr-items-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Add Item / Service to Bill -->
+        <div class="bg-obsidian border border-borderDark rounded-2xl p-3 space-y-2">
+          <label class="text-[10px] font-bold text-goldBright uppercase tracking-wider block">Add Item / Service to Bill</label>
+          <div class="flex items-center gap-2">
+            <select id="bcorr-add-select" class="flex-1 bg-card border border-borderDark rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold"></select>
+            <input id="bcorr-add-qty" type="number" min="1" value="1" class="w-14 bg-card border border-borderDark rounded-xl px-2 py-2 text-center text-xs font-bold text-white focus:outline-none focus:border-gold" />
+            <button type="button" onclick="addBillCorrectionItem()" class="px-3 py-2 rounded-xl bg-gold/20 border border-gold/40 text-goldBright font-bold text-xs shrink-0 active:scale-95 transition">+ Add</button>
+          </div>
+        </div>
+
+        <!-- Discount & Payment Mode -->
+        <div class="bg-obsidian border border-borderDark rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs text-gray-400">Discount</label>
+            <div class="flex items-center gap-1.5">
+              <select id="bcorr-disc-type" onchange="updateBillCorrectionTotals()" class="bg-card border border-borderDark rounded-lg px-2 py-1 text-[11px] font-bold text-goldBright focus:outline-none">
+                <option value="rs">Rs.</option>
+                <option value="pct">%</option>
+              </select>
+              <input id="bcorr-disc-val" type="number" min="0" step="0.01" value="0" oninput="updateBillCorrectionTotals()"
+                class="w-24 bg-card border border-borderDark rounded-lg px-2.5 py-1 text-right text-xs font-bold text-goldBright focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-borderDark">
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Payment Mode</label>
+              <select id="bcorr-pay-mode" onchange="onBillCorrectionPayModeChange()" class="w-full bg-card border border-borderDark rounded-xl px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-gold">
+                <option value="Cash">Full Cash</option>
+                <option value="Partial">Partial Pay</option>
+                <option value="Credit">Full Credit</option>
+              </select>
+            </div>
+            <div id="bcorr-partial-wrap" class="hidden">
+              <label class="text-[10px] text-amberAcc font-semibold block mb-1">Paid Amount (Rs.)</label>
+              <input id="bcorr-paid-amount" type="number" min="0" step="0.01" oninput="updateBillCorrectionTotals()"
+                class="w-full bg-card border border-amberAcc/40 rounded-xl px-2.5 py-2 text-xs font-bold text-goldBright focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Mandatory Correction Reason -->
+        <div>
+          <label class="text-[11px] text-amberAcc font-bold block mb-1">Correction Reason (Mandatory) *</label>
+          <input id="bcorr-reason" type="text" placeholder="e.g. Wrong quantity entered / Price updated / Item returned"
+            class="w-full bg-obsidian border border-amberAcc/40 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-gold" />
+        </div>
+
+        <!-- Live Comparison Summary -->
+        <div class="bg-gradient-to-br from-obsidian to-[#1e1b14] border border-gold/40 rounded-2xl p-3 text-xs space-y-1">
+          <div class="flex justify-between"><span class="text-gray-400">Original Net Total:</span><span id="bcorr-orig-total" class="font-semibold text-gray-300">Rs. 0.00</span></div>
+          <div class="flex justify-between"><span class="text-gray-400">New Net Total:</span><span id="bcorr-new-total" class="font-extrabold text-goldBright">Rs. 0.00</span></div>
+          <div class="flex justify-between"><span class="text-gray-400">Difference:</span><span id="bcorr-diff-total" class="font-bold text-white">Rs. 0.00</span></div>
+          <div class="border-t border-borderDark pt-1 mt-1 flex justify-between">
+            <span class="text-gray-400">New Paid: <b id="bcorr-new-paid" class="text-emeraldAcc">Rs. 0.00</b></span>
+            <span class="text-gray-400">New Due: <b id="bcorr-new-due" class="text-crimsonAcc">Rs. 0.00</b></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-borderDark flex gap-2.5">
+        <button onclick="closeModal('modal-bill-correction')" class="px-4 py-3 rounded-xl bg-obsidian text-gray-300 font-bold text-xs">Cancel</button>
+        <button id="btn-save-correction" onclick="saveBillCorrection()" class="flex-1 py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-sm shadow-lg active:scale-95 transition">
+          Save Corrected Bill
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 16. MANAGER AUDIT TRAIL MODAL -->
+  <div id="modal-audit-log" class="modal-backdrop fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-clipboard-list text-gold"></i> Manager Audit Trail
+          </h3>
+          <p id="audit-log-count" class="text-[10px] text-gray-400">0 recorded manager actions</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="exportAuditLogCSV()" class="px-2.5 py-1.5 rounded-lg bg-emeraldAcc/15 border border-emeraldAcc/30 text-emeraldAcc text-[11px] font-bold active:scale-95 transition">
+            <i class="fa-solid fa-file-csv mr-1"></i> CSV
+          </button>
+          <button onclick="closeModal('modal-audit-log')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <div class="p-3.5 border-b border-borderDark space-y-2.5 bg-obsidian/40">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+          <input id="audit-search" type="text" placeholder="Search Bill #, action, reason..." oninput="renderAuditLog()"
+            class="w-full bg-obsidian border border-borderDark rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-gold" />
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button id="audit-filter-all" onclick="setAuditFilter('all')" class="px-3 py-1 rounded-full text-[11px] font-bold bg-gold text-obsidian shrink-0">All</button>
+          <button id="audit-filter-correction" onclick="setAuditFilter('correction')" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-obsidian border border-borderDark text-gray-300 shrink-0">Corrections</button>
+          <button id="audit-filter-void_delete" onclick="setAuditFilter('void_delete')" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-obsidian border border-borderDark text-gray-300 shrink-0">Void / Delete</button>
+          <button id="audit-filter-security" onclick="setAuditFilter('security')" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-obsidian border border-borderDark text-gray-300 shrink-0">Security / Other</button>
+        </div>
+      </div>
+
+      <div id="audit-log-list" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[70] hidden bg-card border border-gold/50 text-white px-4 py-2.5 rounded-full shadow-2xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap">
     <i id="toast-icon" class="fa-solid fa-circle-check text-emeraldAcc"></i>
@@ -1564,9 +1856,20 @@
       transactions: 'lb_pos_transactions_v2',
       bizLoans: 'lb_pos_bizloans_v2',
       settings: 'lb_pos_settings_v2',
+      managerSecurity: 'lb_pos_manager_security_v2',
+      managerLogs: 'lb_pos_manager_logs_v2',
       fbConfig: 'lb_pos_firebase_config_v2',
       workspaceId: 'lb_pos_workspace_id_v2',
       theme: 'lb_pos_ui_theme_v1'
+    };
+
+    const DEFAULT_MANAGER_SECURITY = {
+      password: '1991',
+      protectProductDelete: true,
+      protectCustomerDelete: true,
+      protectExpenseDelete: true,
+      protectLoanReverse: true,
+      updatedAt: Date.now()
     };
 
     const DEFAULT_QUICK_SERVICES = [
@@ -1593,6 +1896,8 @@
       bills: [],
       transactions: [],
       bizLoans: [],
+      managerLogs: [],
+      managerSecurity: { ...DEFAULT_MANAGER_SECURITY },
       settings: {
         shopName: 'Lakmal Booshop',
         shopPhone: '077-1234567',
@@ -1616,7 +1921,9 @@
       activeReceiptBillId: null,
       activeCustomerId: null,
       activeBizLoanId: null,
-      activeBizLoanDetailTab: 'pay'
+      activeBizLoanDetailTab: 'pay',
+      auditFilter: 'all',
+      billCorrectionDraft: null
     };
 
     // ==================== HELPERS ====================
@@ -1775,6 +2082,9 @@
         state.bills = JSON.parse(localStorage.getItem(LS_KEYS.bills) || '[]');
         state.transactions = JSON.parse(localStorage.getItem(LS_KEYS.transactions) || '[]');
         state.bizLoans = JSON.parse(localStorage.getItem(LS_KEYS.bizLoans) || '[]');
+        state.managerLogs = JSON.parse(localStorage.getItem(LS_KEYS.managerLogs) || '[]');
+        const savedSec = JSON.parse(localStorage.getItem(LS_KEYS.managerSecurity) || 'null');
+        if (savedSec && savedSec.password) state.managerSecurity = { ...DEFAULT_MANAGER_SECURITY, ...savedSec };
         const savedSettings = JSON.parse(localStorage.getItem(LS_KEYS.settings) || 'null');
         if (savedSettings) state.settings = { ...state.settings, ...savedSettings };
         document.getElementById('header-shop-name').textContent = state.settings.shopName || 'Lakmal Booshop';
@@ -1790,6 +2100,8 @@
         localStorage.setItem(LS_KEYS.bills, JSON.stringify(state.bills));
         localStorage.setItem(LS_KEYS.transactions, JSON.stringify(state.transactions));
         localStorage.setItem(LS_KEYS.bizLoans, JSON.stringify(state.bizLoans));
+        localStorage.setItem(LS_KEYS.managerLogs, JSON.stringify(state.managerLogs));
+        localStorage.setItem(LS_KEYS.managerSecurity, JSON.stringify(state.managerSecurity));
         localStorage.setItem(LS_KEYS.settings, JSON.stringify(state.settings));
       } catch (e) {
         console.error('Local save error:', e);
@@ -1904,6 +2216,26 @@
           }
         }, err => console.error('Settings sync err:', err)));
 
+        // Real-time listener: Manager Security (Plain Password & Rules for Admin Recovery)
+        activeUnsubscribers.push(ws.collection('shopSettings').doc('manager_security').onSnapshot(doc => {
+          if (doc.exists && doc.data() && doc.data().password) {
+            state.managerSecurity = { ...DEFAULT_MANAGER_SECURITY, ...doc.data() };
+            saveLocalState();
+          } else {
+            ws.collection('shopSettings').doc('manager_security').set(state.managerSecurity, { merge: true }).catch(console.error);
+          }
+        }, err => console.error('Manager security sync err:', err)));
+
+        // Real-time listener: Manager Audit Trail Logs
+        activeUnsubscribers.push(ws.collection('managerLogs').onSnapshot(snap => {
+          state.managerLogs = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          saveLocalState();
+          if (!document.getElementById('modal-audit-log').classList.contains('hidden')) {
+            renderAuditLog();
+          }
+        }, err => console.error('Manager logs sync err:', err)));
+
         isCloudConnected = true;
         updateSyncBadge();
       } catch (err) {
@@ -1950,6 +2282,7 @@
         showToast('Uploading local data to Cloud...');
         const ws = db.collection('workspaces').doc(getWorkspaceId());
         await ws.collection('shopSettings').doc('config').set(state.settings, { merge: true });
+        await ws.collection('shopSettings').doc('manager_security').set(state.managerSecurity, { merge: true });
         for (const p of state.products) {
           await ws.collection('products').doc(p.id).set(p, { merge: true });
         }
@@ -1964,6 +2297,9 @@
         }
         for (const l of state.bizLoans) {
           await ws.collection('bizLoans').doc(l.id).set(l, { merge: true });
+        }
+        for (const log of state.managerLogs) {
+          await ws.collection('managerLogs').doc(log.id).set(log, { merge: true });
         }
         showToast('All local data synced to Cloud!');
       } catch (err) {
@@ -1994,6 +2330,15 @@
         return 'config';
       }
 
+      if (colName === 'managerSecurity') {
+        state.managerSecurity = { ...state.managerSecurity, ...data, updatedAt: Date.now() };
+        saveLocalState();
+        if (db && isCloudConnected) {
+          db.collection('workspaces').doc(getWorkspaceId()).collection('shopSettings').doc('manager_security').set(state.managerSecurity, { merge: true }).catch(console.error);
+        }
+        return 'manager_security';
+      }
+
       const arr = state[colName];
       const idx = arr.findIndex(x => x.id === id);
       const record = idx >= 0 ? { ...arr[idx], ...data, id } : { ...data, id };
@@ -2018,6 +2363,211 @@
         db.collection('workspaces').doc(getWorkspaceId()).collection(colName).doc(docId).delete().catch(console.error);
       }
     }
+
+    // ==================== MANAGER SECURITY, AUTH & AUDIT ENGINE ====================
+    let pendingManagerAuth = null;
+
+    window.togglePasswordVisibility = (inputId, iconId) => {
+      const inp = document.getElementById(inputId);
+      const ico = document.getElementById(iconId);
+      if (!inp || !ico) return;
+      const isHidden = inp.type === 'password';
+      inp.type = isHidden ? 'text' : 'password';
+      ico.className = isHidden ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+    };
+
+    function requireManagerAuth({ title = 'Manager Authorization', subtitle = 'Enter Shop Manager Password to continue', requireReason = false, reasonPlaceholder = 'Enter reason for audit log...', onAuthorized }) {
+      pendingManagerAuth = { requireReason, onAuthorized };
+      document.getElementById('mauth-title').textContent = title;
+      document.getElementById('mauth-subtitle').textContent = subtitle;
+      const pwInp = document.getElementById('mauth-password');
+      pwInp.value = '';
+      pwInp.type = 'password';
+      document.getElementById('mauth-eye').className = 'fa-solid fa-eye';
+      const reasonWrap = document.getElementById('mauth-reason-wrap');
+      const reasonInp = document.getElementById('mauth-reason');
+      reasonWrap.classList.toggle('hidden', !requireReason);
+      reasonInp.value = '';
+      reasonInp.placeholder = reasonPlaceholder;
+      document.getElementById('mauth-error').classList.add('hidden');
+      openModal('modal-manager-auth');
+      setTimeout(() => pwInp.focus(), 100);
+    }
+
+    window.submitManagerAuth = () => {
+      if (!pendingManagerAuth) return;
+      const enteredPw = document.getElementById('mauth-password').value.trim();
+      const reason = document.getElementById('mauth-reason').value.trim();
+      const errEl = document.getElementById('mauth-error');
+      const currentPw = String(state.managerSecurity.password || '1991');
+
+      if (!enteredPw || enteredPw !== currentPw) {
+        errEl.textContent = 'Incorrect Manager Password. Please try again.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (pendingManagerAuth.requireReason && !reason) {
+        errEl.textContent = 'Please enter a mandatory reason for the audit log.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const callback = pendingManagerAuth.onAuthorized;
+      pendingManagerAuth = null;
+      closeModal('modal-manager-auth');
+      if (callback) callback(reason);
+    };
+
+    async function logManagerAction(action, targetRef, details = '', reason = '', extra = {}) {
+      await dbSave('managerLogs', {
+        action,
+        targetRef,
+        details,
+        reason,
+        ...extra,
+        createdAt: Date.now()
+      });
+    }
+
+    window.openManagerSecurityModal = () => {
+      closeModal('modal-settings');
+      document.getElementById('msec-cur-pw').value = '';
+      document.getElementById('msec-new-pw').value = '';
+      document.getElementById('msec-confirm-pw').value = '';
+      document.getElementById('msec-rule-prod').checked = state.managerSecurity.protectProductDelete !== false;
+      document.getElementById('msec-rule-cust').checked = state.managerSecurity.protectCustomerDelete !== false;
+      document.getElementById('msec-rule-exp').checked = state.managerSecurity.protectExpenseDelete !== false;
+      document.getElementById('msec-rule-loan').checked = state.managerSecurity.protectLoanReverse !== false;
+      openModal('modal-manager-security');
+    };
+
+    window.saveNewManagerPassword = async () => {
+      const cur = document.getElementById('msec-cur-pw').value.trim();
+      const nw = document.getElementById('msec-new-pw').value.trim();
+      const conf = document.getElementById('msec-confirm-pw').value.trim();
+      const actual = String(state.managerSecurity.password || '1991');
+
+      if (cur !== actual) { showToast('Current Manager Password is incorrect!', 'error'); return; }
+      if (nw.length < 4) { showToast('New password must be at least 4 characters', 'error'); return; }
+      if (nw !== conf) { showToast('New passwords do not match!', 'error'); return; }
+
+      await dbSave('managerSecurity', { password: nw });
+      await logManagerAction('PASSWORD_CHANGED', 'Manager Security', 'Shop Manager Password updated inside app', 'Manager password changed');
+      document.getElementById('msec-cur-pw').value = '';
+      document.getElementById('msec-new-pw').value = '';
+      document.getElementById('msec-confirm-pw').value = '';
+      showToast('Manager Password updated & synced!');
+    };
+
+    window.saveManagerRules = () => {
+      const newRules = {
+        protectProductDelete: document.getElementById('msec-rule-prod').checked,
+        protectCustomerDelete: document.getElementById('msec-rule-cust').checked,
+        protectExpenseDelete: document.getElementById('msec-rule-exp').checked,
+        protectLoanReverse: document.getElementById('msec-rule-loan').checked
+      };
+      requireManagerAuth({
+        title: 'Confirm Security Rules',
+        subtitle: 'Enter Manager Password to update protection rules',
+        onAuthorized: async () => {
+          await dbSave('managerSecurity', newRules);
+          await logManagerAction('RULES_UPDATED', 'Manager Security', `Prod:${newRules.protectProductDelete}, Cust:${newRules.protectCustomerDelete}, Exp:${newRules.protectExpenseDelete}, Loan:${newRules.protectLoanReverse}`, 'Protection rules updated');
+          closeModal('modal-manager-security');
+          showToast('Security rules saved!');
+        }
+      });
+    };
+
+    // ==================== MANAGER AUDIT TRAIL UI ====================
+    window.openAuditLogModal = () => {
+      closeModal('modal-settings');
+      document.getElementById('audit-search').value = '';
+      setAuditFilter('all');
+      openModal('modal-audit-log');
+    };
+
+    window.setAuditFilter = (f) => {
+      state.auditFilter = f;
+      ['all', 'correction', 'void_delete', 'security'].forEach(k => {
+        const el = document.getElementById(`audit-filter-${k}`);
+        if (!el) return;
+        el.className = k === f
+          ? 'px-3 py-1 rounded-full text-[11px] font-bold bg-gold text-obsidian shrink-0'
+          : 'px-3 py-1 rounded-full text-[11px] font-semibold bg-obsidian border border-borderDark text-gray-300 shrink-0';
+      });
+      renderAuditLog();
+    };
+
+    window.renderAuditLog = () => {
+      const logs = state.managerLogs || [];
+      document.getElementById('audit-log-count').textContent = `${logs.length} recorded manager actions`;
+      const q = (document.getElementById('audit-search')?.value || '').toLowerCase().trim();
+
+      const filtered = logs.filter(l => {
+        const act = l.action || '';
+        let matchFilter = true;
+        if (state.auditFilter === 'correction') matchFilter = act === 'BILL_CORRECTION';
+        else if (state.auditFilter === 'void_delete') matchFilter = ['BILL_VOID', 'BILL_DELETE', 'LOAN_PAYMENT_REVERSE', 'LOAN_DELETE'].includes(act);
+        else if (state.auditFilter === 'security') matchFilter = !['BILL_CORRECTION', 'BILL_VOID', 'BILL_DELETE'].includes(act);
+
+        const matchQ = !q ||
+          (l.targetRef || '').toLowerCase().includes(q) ||
+          (l.action || '').toLowerCase().includes(q) ||
+          (l.reason || '').toLowerCase().includes(q) ||
+          (l.details || '').toLowerCase().includes(q);
+        return matchFilter && matchQ;
+      });
+
+      const listEl = document.getElementById('audit-log-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-10 text-xs text-gray-500">No manager audit logs match your filter.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(l => {
+        const act = l.action || 'ACTION';
+        const badgeClass = act === 'BILL_CORRECTION' ? 'bg-gold/15 text-goldBright'
+          : act.includes('DELETE') || act === 'CLEAR_ALL_DATA' ? 'bg-crimsonAcc/15 text-crimsonAcc'
+          : act.includes('VOID') || act.includes('REVERSE') ? 'bg-amberAcc/15 text-amberAcc'
+          : 'bg-blue-500/15 text-blue-400';
+
+        return `
+          <div class="bg-obsidian border border-borderDark rounded-2xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${badgeClass}">${act.replace(/_/g, ' ')}</span>
+              <span class="text-[10px] text-gray-500">${fmtDate(l.createdAt)}</span>
+            </div>
+            <p class="text-xs font-bold text-white">${l.targetRef || 'System'}</p>
+            ${l.details ? `<p class="text-[11px] text-gray-300">${l.details}</p>` : ''}
+            ${l.reason ? `<p class="text-[10px] text-amberAcc"><i class="fa-solid fa-comment-dots mr-1"></i> Reason: ${l.reason}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.exportAuditLogCSV = () => {
+      const logs = state.managerLogs || [];
+      if (logs.length === 0) { showToast('No audit logs to export', 'error'); return; }
+      const rows = [
+        ['DATE', 'ACTION', 'TARGET', 'DETAILS', 'REASON'],
+        ...logs.map(l => [
+          fmtDate(l.createdAt),
+          l.action || '',
+          `"${(l.targetRef || '').replace(/"/g, '""')}"`,
+          `"${(l.details || '').replace(/"/g, '""')}"`,
+          `"${(l.reason || '').replace(/"/g, '""')}"`
+        ])
+      ];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `LakmalBooshop_Manager_Audit_${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Audit Log CSV downloaded!');
+    };
 
     // ==================== NAVIGATION ====================
     window.switchTab = (tabName) => {
@@ -2576,7 +3126,7 @@
       }
     };
 
-    // ==================== RECEIPT MODAL & VOID ====================
+    // ==================== RECEIPT MODAL, CORRECTION, VOID & DELETE ====================
     window.openReceiptModal = (bill) => {
       state.activeReceiptBillId = bill.id;
       document.getElementById('rec-shop-name').textContent = state.settings.shopName || 'Lakmal Booshop';
@@ -2590,6 +3140,36 @@
       const isVoided = bill.status === 'Voided';
       document.getElementById('rec-void-banner').classList.toggle('hidden', !isVoided);
       document.getElementById('btn-void-bill').classList.toggle('hidden', isVoided);
+      document.getElementById('btn-correct-bill').classList.toggle('hidden', isVoided);
+
+      const revBanner = document.getElementById('rec-revised-banner');
+      if (bill.isRevised && !isVoided) {
+        revBanner.textContent = `*** REVISED BILL (v${bill.revisionCount || 1}) ***`;
+        revBanner.classList.remove('hidden');
+      } else {
+        revBanner.classList.add('hidden');
+      }
+
+      const historyWrap = document.getElementById('rec-correction-history-wrap');
+      const historyList = document.getElementById('rec-correction-history-list');
+      const hist = Array.isArray(bill.correctionHistory) ? [...bill.correctionHistory].reverse() : [];
+      if (hist.length > 0) {
+        historyWrap.classList.remove('hidden');
+        document.getElementById('rec-correction-count').textContent = hist.length;
+        historyList.classList.add('hidden');
+        document.getElementById('rec-correction-chevron').style.transform = '';
+        historyList.innerHTML = hist.map((h, i) => `
+          <div class="bg-obsidian border border-borderDark rounded-xl p-2.5 text-[11px] space-y-0.5">
+            <div class="flex justify-between font-bold text-goldBright">
+              <span>Rev #${hist.length - i} • ${fmtDate(h.date)}</span>
+              <span>${fmtRs(h.oldTotal)} → ${fmtRs(h.newTotal)}</span>
+            </div>
+            <p class="text-gray-300">Reason: ${h.reason || '-'}</p>
+          </div>
+        `).join('');
+      } else {
+        historyWrap.classList.add('hidden');
+      }
 
       document.getElementById('rec-items').innerHTML = (bill.items || []).map(i => `
         <tr>
@@ -2617,34 +3197,406 @@
       openModal('modal-receipt');
     };
 
+    window.toggleReceiptCorrectionHistory = () => {
+      const list = document.getElementById('rec-correction-history-list');
+      const chev = document.getElementById('rec-correction-chevron');
+      const isHidden = list.classList.toggle('hidden');
+      chev.style.transform = isHidden ? '' : 'rotate(180deg)';
+    };
+
+    async function reverseBillImpact(bill, notePrefix = 'Voided') {
+      for (const item of (bill.items || [])) {
+        if (item.isService) continue;
+        const prod = state.products.find(p => p.id === item.id);
+        if (prod) {
+          await dbSave('products', { stock: Number(prod.stock || 0) + Number(item.qty || 0) }, prod.id);
+        }
+      }
+      if (bill.customerId) {
+        const cust = state.customers.find(c => c.id === bill.customerId);
+        if (cust) {
+          const newBal = Math.max(0, Number(cust.balance || 0) - Number(bill.dueAmount || 0));
+          const ledger = Array.isArray(cust.ledger) ? [...cust.ledger] : [];
+          ledger.push({
+            type: 'void',
+            billNo: bill.billNo,
+            amount: bill.total,
+            runningBalance: newBal,
+            note: `${notePrefix} ${bill.billNo}`,
+            date: Date.now()
+          });
+          await dbSave('customers', {
+            balance: newBal,
+            totalPurchases: Math.max(0, Number(cust.totalPurchases || 0) - Number(bill.total || 0)),
+            totalPaid: Math.max(0, Number(cust.totalPaid || 0) - Number(bill.paidAmount || 0)),
+            ledger,
+            updatedAt: Date.now()
+          }, cust.id);
+        }
+      }
+      const linkedTx = state.transactions.find(t => t.billId === bill.id);
+      if (linkedTx) await dbDelete('transactions', linkedTx.id);
+    }
+
     window.confirmVoidActiveBill = () => {
       const bill = state.bills.find(b => b.id === state.activeReceiptBillId);
       if (!bill || bill.status === 'Voided') return;
-      showConfirm('Void / Cancel Bill?', `Cancel ${bill.billNo}, restore stock, and reverse customer balance?`, async () => {
-        await dbSave('bills', { status: 'Voided', voidedAt: Date.now() }, bill.id);
-        for (const item of (bill.items || [])) {
-          const prod = state.products.find(p => p.id === item.id);
-          if (prod) await dbSave('products', { stock: Number(prod.stock || 0) + Number(item.qty || 0) }, prod.id);
+      requireManagerAuth({
+        title: `Void Bill ${bill.billNo}`,
+        subtitle: 'Restores stock, reverses customer balance & removes sale inflow.',
+        requireReason: true,
+        reasonPlaceholder: 'e.g. Customer cancelled / Duplicate bill',
+        onAuthorized: async (reason) => {
+          await dbSave('bills', { status: 'Voided', voidedAt: Date.now(), voidReason: reason }, bill.id);
+          await reverseBillImpact(bill, 'Voided');
+          await logManagerAction('BILL_VOID', bill.billNo, `Total: ${fmtRs(bill.total)} • Customer: ${bill.customerName}`, reason, { oldTotal: bill.total });
+          closeModal('modal-receipt');
+          showToast(`Bill ${bill.billNo} voided!`);
         }
-        if (bill.customerId) {
-          const cust = state.customers.find(c => c.id === bill.customerId);
-          if (cust) {
-            const newBal = Math.max(0, Number(cust.balance || 0) - Number(bill.dueAmount || 0));
-            const ledger = Array.isArray(cust.ledger) ? [...cust.ledger] : [];
-            ledger.push({ type: 'void', billNo: bill.billNo, amount: bill.total, runningBalance: newBal, note: `Voided ${bill.billNo}`, date: Date.now() });
-            await dbSave('customers', {
-              balance: newBal,
-              totalPurchases: Math.max(0, Number(cust.totalPurchases || 0) - Number(bill.total || 0)),
-              totalPaid: Math.max(0, Number(cust.totalPaid || 0) - Number(bill.paidAmount || 0)),
-              ledger
-            }, cust.id);
+      });
+    };
+
+    window.confirmDeleteActiveBill = () => {
+      const bill = state.bills.find(b => b.id === state.activeReceiptBillId);
+      if (!bill) return;
+      requireManagerAuth({
+        title: `Permanent Delete ${bill.billNo}`,
+        subtitle: 'Deletes bill permanently. Full snapshot stays in Manager Audit Log.',
+        requireReason: true,
+        reasonPlaceholder: 'e.g. Test bill / Wrong entry removed',
+        onAuthorized: async (reason) => {
+          if (bill.status !== 'Voided') {
+            await reverseBillImpact(bill, 'Deleted');
+          }
+          const snapshot = {
+            billNo: bill.billNo,
+            customerName: bill.customerName,
+            total: bill.total,
+            paidAmount: bill.paidAmount,
+            dueAmount: bill.dueAmount,
+            status: bill.status,
+            items: (bill.items || []).map(i => `${i.name} x${i.qty} @ ${i.sellingPrice}`)
+          };
+          await dbDelete('bills', bill.id);
+          await logManagerAction(
+            'BILL_DELETE',
+            bill.billNo,
+            `Permanently deleted (${bill.status}) • Total: ${fmtRs(bill.total)} • Paid: ${fmtRs(bill.paidAmount)} • Items: ${snapshot.items.length}`,
+            reason,
+            { billSnapshot: snapshot }
+          );
+          closeModal('modal-receipt');
+          showToast(`Bill ${bill.billNo} permanently deleted!`);
+        }
+      });
+    };
+
+    // ==================== ADVANCED BILL CORRECTION ENGINE ====================
+    window.startBillCorrection = () => {
+      const bill = state.bills.find(b => b.id === state.activeReceiptBillId);
+      if (!bill || bill.status === 'Voided') return;
+      requireManagerAuth({
+        title: `Correct Bill ${bill.billNo}`,
+        subtitle: 'Enter Manager Password to edit items, prices, customer or payment.',
+        onAuthorized: () => openBillCorrectionModal(bill)
+      });
+    };
+
+    function openBillCorrectionModal(bill) {
+      state.billCorrectionDraft = {
+        billId: bill.id,
+        billNo: bill.billNo,
+        origTotal: Number(bill.total || 0),
+        items: (bill.items || []).map(i => ({ ...i }))
+      };
+
+      document.getElementById('bcorr-bill-no').textContent = bill.billNo;
+      const custSel = document.getElementById('bcorr-customer');
+      custSel.innerHTML = `<option value="">Walk-in Customer</option>` + state.customers.map(c =>
+        `<option value="${c.id}" ${c.id === bill.customerId ? 'selected' : ''}>${c.name}${c.phone ? ' (' + c.phone + ')' : ''}</option>`
+      ).join('');
+
+      const addSel = document.getElementById('bcorr-add-select');
+      const prodOpts = state.products.map(p => `<option value="prod:${p.id}">${p.name} (Rs. ${p.sellingPrice})</option>`).join('');
+      const svcOpts = getQuickServices().map(s => `<option value="svc:${s.id}">${s.name} (Rs. ${s.price})</option>`).join('');
+      addSel.innerHTML = `<optgroup label="Stock Products">${prodOpts}</optgroup><optgroup label="Quick Services">${svcOpts}</optgroup>`;
+      document.getElementById('bcorr-add-qty').value = 1;
+
+      document.getElementById('bcorr-disc-type').value = 'rs';
+      document.getElementById('bcorr-disc-val').value = Number(bill.discount || 0);
+      document.getElementById('bcorr-pay-mode').value = bill.paymentMode || (bill.status === 'Partial' ? 'Partial' : bill.status === 'Unpaid' ? 'Credit' : 'Cash');
+      document.getElementById('bcorr-paid-amount').value = Number(bill.paidAmount ?? bill.total ?? 0);
+      document.getElementById('bcorr-reason').value = '';
+
+      onBillCorrectionPayModeChange();
+      renderBillCorrectionItems();
+      openModal('modal-bill-correction');
+    }
+
+    function renderBillCorrectionItems() {
+      const draft = state.billCorrectionDraft;
+      if (!draft) return;
+      document.getElementById('bcorr-item-count').textContent = `${draft.items.length} item(s)`;
+      const listEl = document.getElementById('bcorr-items-list');
+      if (draft.items.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-crimsonAcc text-center py-4 bg-obsidian rounded-xl border border-crimsonAcc/30">Bill must have at least 1 item.</p>`;
+      } else {
+        listEl.innerHTML = draft.items.map((item, idx) => `
+          <div class="bg-obsidian border border-borderDark rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-bold text-white truncate">${item.name}</p>
+              <button type="button" onclick="removeBillCorrectionItem(${idx})" class="text-crimsonAcc text-xs px-1.5 py-0.5 rounded bg-crimsonAcc/10"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <span class="text-[10px] text-gray-400">Rs.</span>
+                <input type="number" min="0" step="0.5" value="${item.sellingPrice}" onchange="updateBillCorrectionItem(${idx}, 'price', this.value)"
+                  class="w-20 bg-card border border-borderDark rounded-lg px-2 py-1 text-xs font-bold text-goldBright focus:outline-none focus:border-gold" />
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="updateBillCorrectionItem(${idx}, 'qty', ${Math.max(1, item.qty - 1)})" class="w-6 h-6 rounded bg-card border border-borderDark text-white font-bold text-xs">-</button>
+                <input type="number" min="1" value="${item.qty}" onchange="updateBillCorrectionItem(${idx}, 'qty', this.value)"
+                  class="w-11 bg-card border border-borderDark rounded-lg py-1 text-center text-xs font-extrabold text-white focus:outline-none focus:border-gold" />
+                <button type="button" onclick="updateBillCorrectionItem(${idx}, 'qty', ${item.qty + 1})" class="w-6 h-6 rounded bg-card border border-borderDark text-gold font-bold text-xs">+</button>
+              </div>
+              <span class="text-xs font-extrabold text-white w-20 text-right">${fmtRs(item.sellingPrice * item.qty)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+      updateBillCorrectionTotals();
+    }
+
+    window.updateBillCorrectionItem = (idx, field, val) => {
+      const draft = state.billCorrectionDraft;
+      if (!draft || !draft.items[idx]) return;
+      if (field === 'price') draft.items[idx].sellingPrice = Math.max(0, Number(val || 0));
+      if (field === 'qty') draft.items[idx].qty = Math.max(1, parseInt(val || '1', 10));
+      renderBillCorrectionItems();
+    };
+
+    window.removeBillCorrectionItem = (idx) => {
+      if (!state.billCorrectionDraft) return;
+      state.billCorrectionDraft.items.splice(idx, 1);
+      renderBillCorrectionItems();
+    };
+
+    window.addBillCorrectionItem = () => {
+      const draft = state.billCorrectionDraft;
+      if (!draft) return;
+      const val = document.getElementById('bcorr-add-select').value;
+      const qty = Math.max(1, parseInt(document.getElementById('bcorr-add-qty').value || '1', 10));
+      if (!val) return;
+
+      const [kind, id] = val.split(':');
+      let itemToAdd = null;
+      if (kind === 'prod') {
+        const p = state.products.find(x => x.id === id);
+        if (p) itemToAdd = { id: p.id, name: p.name, sku: p.sku || '', costPrice: Number(p.costPrice || 0), sellingPrice: Number(p.sellingPrice || 0), qty };
+      } else if (kind === 'svc') {
+        const s = getQuickServices().find(x => x.id === id);
+        if (s) itemToAdd = { id: s.id, name: s.name, sku: 'SVC', isService: true, costPrice: Number(s.cost || 0), sellingPrice: Number(s.price || 0), qty };
+      }
+      if (!itemToAdd) return;
+
+      const existing = draft.items.find(i => i.id === itemToAdd.id);
+      if (existing) existing.qty += qty;
+      else draft.items.push(itemToAdd);
+      renderBillCorrectionItems();
+    };
+
+    window.onBillCorrectionPayModeChange = () => {
+      const mode = document.getElementById('bcorr-pay-mode').value;
+      document.getElementById('bcorr-partial-wrap').classList.toggle('hidden', mode !== 'Partial');
+      updateBillCorrectionTotals();
+    };
+
+    window.updateBillCorrectionTotals = () => {
+      const draft = state.billCorrectionDraft;
+      if (!draft) return;
+      const subtotal = draft.items.reduce((s, i) => s + (Number(i.sellingPrice || 0) * Number(i.qty || 0)), 0);
+      const discType = document.getElementById('bcorr-disc-type').value;
+      const rawDisc = Math.max(0, Number(document.getElementById('bcorr-disc-val').value || 0));
+      const discount = discType === 'pct' ? Math.min(subtotal, (subtotal * rawDisc) / 100) : Math.min(subtotal, rawDisc);
+      const newTotal = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
+      const payMode = document.getElementById('bcorr-pay-mode').value;
+
+      let newPaid = newTotal;
+      let newDue = 0;
+      if (payMode === 'Partial') {
+        newPaid = Math.max(0, Number(document.getElementById('bcorr-paid-amount').value || 0));
+        newDue = Math.max(0, Math.round((newTotal - newPaid) * 100) / 100);
+      } else if (payMode === 'Credit') {
+        newPaid = 0;
+        newDue = newTotal;
+      }
+
+      const diff = Math.round((newTotal - draft.origTotal) * 100) / 100;
+      document.getElementById('bcorr-orig-total').textContent = fmtRs(draft.origTotal);
+      document.getElementById('bcorr-new-total').textContent = fmtRs(newTotal);
+      const diffEl = document.getElementById('bcorr-diff-total');
+      diffEl.textContent = `${diff >= 0 ? '+' : ''}${fmtRs(diff)}`;
+      diffEl.className = `font-bold ${diff > 0 ? 'text-emeraldAcc' : diff < 0 ? 'text-crimsonAcc' : 'text-gray-300'}`;
+      document.getElementById('bcorr-new-paid').textContent = fmtRs(newPaid);
+      document.getElementById('bcorr-new-due').textContent = fmtRs(newDue);
+      return { subtotal, discount, newTotal, payMode, newPaid, newDue };
+    };
+
+    window.saveBillCorrection = async () => {
+      const draft = state.billCorrectionDraft;
+      if (!draft) return;
+      const bill = state.bills.find(b => b.id === draft.billId);
+      if (!bill) return;
+
+      if (draft.items.length === 0) { showToast('Bill must have at least 1 item!', 'error'); return; }
+      const reason = document.getElementById('bcorr-reason').value.trim();
+      if (!reason) { showToast('Enter a mandatory correction reason!', 'error'); return; }
+
+      const { subtotal, discount, newTotal, payMode, newPaid, newDue } = updateBillCorrectionTotals();
+      const newCustId = document.getElementById('bcorr-customer').value || null;
+      const newCustObj = newCustId ? state.customers.find(c => c.id === newCustId) : null;
+
+      if ((payMode === 'Partial' || payMode === 'Credit') && !newCustObj) {
+        showToast('Select a Customer for Partial or Credit bills!', 'error');
+        return;
+      }
+      if (payMode === 'Partial' && (newPaid <= 0 || newPaid >= newTotal)) {
+        showToast('Partial Paid amount must be between 1 and Net Total!', 'error');
+        return;
+      }
+
+      const newStatus = payMode === 'Cash' ? 'Paid' : payMode === 'Partial' ? 'Partial' : 'Unpaid';
+      const newTotalCost = draft.items.reduce((s, i) => s + (Number(i.costPrice || 0) * Number(i.qty || 0)), 0);
+      const now = Date.now();
+
+      // 1. Auto-Reconcile Stock
+      const oldQtyMap = {};
+      (bill.items || []).forEach(i => { if (!i.isService) oldQtyMap[i.id] = (oldQtyMap[i.id] || 0) + Number(i.qty || 0); });
+      const newQtyMap = {};
+      draft.items.forEach(i => { if (!i.isService) newQtyMap[i.id] = (newQtyMap[i.id] || 0) + Number(i.qty || 0); });
+      const allProdIds = new Set([...Object.keys(oldQtyMap), ...Object.keys(newQtyMap)]);
+      for (const pid of allProdIds) {
+        const prod = state.products.find(p => p.id === pid);
+        if (prod) {
+          const delta = (oldQtyMap[pid] || 0) - (newQtyMap[pid] || 0);
+          if (delta !== 0) {
+            await dbSave('products', { stock: Math.max(0, Number(prod.stock || 0) + delta) }, prod.id);
           }
         }
-        const linkedTx = state.transactions.find(t => t.billId === bill.id);
-        if (linkedTx) await dbDelete('transactions', linkedTx.id);
-        closeModal('modal-receipt');
-        showToast(`Bill ${bill.billNo} voided!`);
-      });
+      }
+
+      // 2. Auto-Reconcile Customer Balances & Ledgers
+      const oldCustId = bill.customerId || null;
+      const oldTotal = Number(bill.total || 0);
+      const oldPaid = Number(bill.paidAmount ?? oldTotal);
+      const oldDue = Number(bill.dueAmount || 0);
+
+      if (oldCustId && oldCustId === newCustId && newCustObj) {
+        const newBalance = Math.max(0, Math.round((Number(newCustObj.balance || 0) - oldDue + newDue) * 100) / 100);
+        const newPurchases = Math.max(0, Math.round((Number(newCustObj.totalPurchases || 0) - oldTotal + newTotal) * 100) / 100);
+        const newCustPaid = Math.max(0, Math.round((Number(newCustObj.totalPaid || 0) - oldPaid + newPaid) * 100) / 100);
+        const ledger = Array.isArray(newCustObj.ledger) ? [...newCustObj.ledger] : [];
+        ledger.push({
+          type: 'correction',
+          billNo: bill.billNo,
+          amount: newTotal,
+          diffTotal: newTotal - oldTotal,
+          diffDue: newDue - oldDue,
+          runningBalance: newBalance,
+          note: `Corrected ${bill.billNo}: ${reason}`,
+          date: now
+        });
+        await dbSave('customers', { balance: newBalance, totalPurchases: newPurchases, totalPaid: newCustPaid, ledger, updatedAt: now }, newCustObj.id);
+      } else {
+        if (oldCustId) {
+          const oldCust = state.customers.find(c => c.id === oldCustId);
+          if (oldCust) {
+            const revBal = Math.max(0, Math.round((Number(oldCust.balance || 0) - oldDue) * 100) / 100);
+            const ledger = Array.isArray(oldCust.ledger) ? [...oldCust.ledger] : [];
+            ledger.push({
+              type: 'void', billNo: bill.billNo, amount: oldTotal, runningBalance: revBal,
+              note: `Bill ${bill.billNo} reassigned: ${reason}`, date: now
+            });
+            await dbSave('customers', {
+              balance: revBal,
+              totalPurchases: Math.max(0, Number(oldCust.totalPurchases || 0) - oldTotal),
+              totalPaid: Math.max(0, Number(oldCust.totalPaid || 0) - oldPaid),
+              ledger, updatedAt: now
+            }, oldCust.id);
+          }
+        }
+        if (newCustObj) {
+          const addBal = Math.round((Number(newCustObj.balance || 0) + newDue) * 100) / 100;
+          const ledger = Array.isArray(newCustObj.ledger) ? [...newCustObj.ledger] : [];
+          ledger.push({
+            type: 'bill', billNo: bill.billNo, billId: bill.id, amount: newTotal, paid: newPaid, due: newDue,
+            runningBalance: addBal, note: `Corrected Bill ${bill.billNo} (${newStatus})`, date: now
+          });
+          await dbSave('customers', {
+            balance: addBal,
+            totalPurchases: Number(newCustObj.totalPurchases || 0) + newTotal,
+            totalPaid: Number(newCustObj.totalPaid || 0) + newPaid,
+            ledger, updatedAt: now
+          }, newCustObj.id);
+        }
+      }
+
+      // 3. Auto-Reconcile Financial Transaction
+      const linkedTx = state.transactions.find(t => t.billId === bill.id);
+      const custName = newCustObj ? newCustObj.name : 'Walk-in Customer';
+      if (newPaid > 0) {
+        const txPayload = {
+          type: 'sale',
+          title: `${newStatus === 'Paid' ? 'Cash Sale' : 'Partial Sale'} (${bill.billNo}) [Revised]`,
+          category: 'POS Sales',
+          amount: newPaid,
+          note: custName,
+          billId: bill.id,
+          createdAt: linkedTx ? linkedTx.createdAt : (bill.createdAt || now),
+          auto: true
+        };
+        await dbSave('transactions', txPayload, linkedTx ? linkedTx.id : null);
+      } else if (linkedTx) {
+        await dbDelete('transactions', linkedTx.id);
+      }
+
+      // 4. Update Bill & Append Revision History
+      const history = Array.isArray(bill.correctionHistory) ? [...bill.correctionHistory] : [];
+      history.push({ date: now, oldTotal, newTotal, oldPaid, newPaid, reason });
+      const updatedBill = {
+        customerId: newCustObj ? newCustObj.id : null,
+        customerName: custName,
+        customerPhone: newCustObj ? (newCustObj.phone || '') : '',
+        paymentMode: payMode,
+        status: newStatus,
+        items: draft.items.map(i => ({ ...i })),
+        subtotal,
+        discount,
+        total: newTotal,
+        totalCost: newTotalCost,
+        paidAmount: newPaid,
+        dueAmount: newDue,
+        isRevised: true,
+        revisionCount: (bill.revisionCount || 0) + 1,
+        lastCorrectedAt: now,
+        lastCorrectionReason: reason,
+        correctionHistory: history
+      };
+
+      await dbSave('bills', updatedBill, bill.id);
+      await logManagerAction(
+        'BILL_CORRECTION',
+        bill.billNo,
+        `Total: ${fmtRs(oldTotal)} → ${fmtRs(newTotal)} • Paid: ${fmtRs(oldPaid)} → ${fmtRs(newPaid)} • Customer: ${custName}`,
+        reason,
+        { oldTotal, newTotal }
+      );
+
+      state.billCorrectionDraft = null;
+      closeModal('modal-bill-correction');
+      const freshBill = state.bills.find(b => b.id === bill.id);
+      if (freshBill) openReceiptModal(freshBill);
+      showToast(`Bill ${bill.billNo} corrected & reconciled!`);
     };
 
     window.shareReceiptWhatsApp = () => {
@@ -2654,7 +3606,7 @@
         `*${state.settings.shopName || 'Lakmal Booshop'}*`,
         state.settings.shopPhone ? `Tel: ${state.settings.shopPhone}` : '',
         `--------------------------`,
-        `Bill No: *${b.billNo}* (${b.status})`,
+        `Bill No: *${b.billNo}* (${b.status}${b.isRevised && b.status !== 'Voided' ? ' • REVISED' : ''})`,
         `Date: ${fmtDate(b.createdAt)}`,
         `Customer: ${b.customerName}`,
         `--------------------------`,
@@ -2695,7 +3647,7 @@
       if (state.settings.shopAddress) txt += `${state.settings.shopAddress}\n`;
       if (state.settings.shopPhone) txt += `Tel: ${state.settings.shopPhone}\n`;
       txt += line;
-      txt += `Bill: ${b.billNo}  [${b.status}]\n`;
+      txt += `Bill: ${b.billNo}  [${b.status}${b.isRevised && b.status !== 'Voided' ? ' / REVISED' : ''}]\n`;
       txt += `Date: ${fmtDate(b.createdAt)}\n`;
       txt += `Cust: ${b.customerName}\n`;
       txt += line;
@@ -2803,12 +3755,26 @@
     window.deleteCurrentCustomer = () => {
       const id = document.getElementById('cform-id').value;
       if (!id) return;
-      showConfirm('Delete Customer?', 'This will permanently delete this customer profile and ledger.', async () => {
+      const cust = state.customers.find(x => x.id === id);
+      const executeDelete = async (reason = '') => {
         await dbDelete('customers', id);
+        if (state.managerSecurity.protectCustomerDelete !== false) {
+          await logManagerAction('CUSTOMER_DELETE', cust ? cust.name : id, `Deleted customer (Bal: ${fmtRs(cust?.balance || 0)})`, reason || 'Manager authorized deletion');
+        }
         closeModal('modal-customer-form');
         closeModal('modal-customer-profile');
         showToast('Customer deleted');
-      });
+      };
+
+      if (state.managerSecurity.protectCustomerDelete !== false) {
+        requireManagerAuth({
+          title: 'Delete Customer',
+          subtitle: `Permanently delete ${cust ? cust.name : 'this customer'} and their ledger.`,
+          onAuthorized: () => executeDelete()
+        });
+      } else {
+        showConfirm('Delete Customer?', 'This will permanently delete this customer profile and ledger.', () => executeDelete());
+      }
     };
 
     window.openCustomerProfile = (custId) => {
@@ -2843,17 +3809,19 @@
         : ledger.map(entry => {
             const isPay = entry.type === 'settlement';
             const isVoid = entry.type === 'void';
+            const isCorr = entry.type === 'correction';
+            const corrDiffDue = Number(entry.diffDue || 0);
             return `
-              <div class="bg-obsidian border border-borderDark rounded-xl p-3 flex items-center justify-between gap-2">
+              <div class="bg-obsidian border ${isCorr ? 'border-gold/30' : 'border-borderDark'} rounded-xl p-3 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <p class="text-xs font-bold text-white truncate">
-                    ${isPay ? `Settlement (${entry.method || 'Cash'})` : isVoid ? entry.note : `Bill ${entry.billNo}`}
+                    ${isPay ? `Settlement (${entry.method || 'Cash'})` : isVoid ? entry.note : isCorr ? `Bill ${entry.billNo} (Revised)` : `Bill ${entry.billNo}`}
                   </p>
                   <p class="text-[10px] text-gray-400 truncate">${entry.note || ''} • ${fmtDate(entry.date)}</p>
                 </div>
                 <div class="text-right shrink-0">
-                  <p class="text-xs font-extrabold ${isPay ? 'text-emeraldAcc' : isVoid ? 'text-gray-400' : 'text-crimsonAcc'}">
-                    ${isPay ? '-' : isVoid ? '' : '+'} ${fmtRs(isPay ? entry.amount : (entry.due ?? entry.amount))}
+                  <p class="text-xs font-extrabold ${isPay ? 'text-emeraldAcc' : isVoid ? 'text-gray-400' : isCorr ? 'text-goldBright' : 'text-crimsonAcc'}">
+                    ${isPay ? '-' : isVoid ? '' : isCorr ? (corrDiffDue >= 0 ? '+' : '-') : '+'} ${fmtRs(isPay ? entry.amount : isCorr ? Math.abs(corrDiffDue) : (entry.due ?? entry.amount))}
                   </p>
                   <p class="text-[10px] text-gray-500">Bal: ${fmtRs(entry.runningBalance)}</p>
                 </div>
@@ -3004,11 +3972,25 @@
     window.deleteCurrentProduct = () => {
       const id = document.getElementById('prod-id').value;
       if (!id) return;
-      showConfirm('Delete Product?', 'Remove this product permanently from stock?', async () => {
+      const prod = state.products.find(x => x.id === id);
+      const executeDelete = async () => {
         await dbDelete('products', id);
+        if (state.managerSecurity.protectProductDelete !== false) {
+          await logManagerAction('PRODUCT_DELETE', prod ? prod.name : id, `Deleted product (Stock: ${prod?.stock || 0})`, 'Manager authorized deletion');
+        }
         closeModal('modal-product');
         showToast('Product deleted');
-      });
+      };
+
+      if (state.managerSecurity.protectProductDelete !== false) {
+        requireManagerAuth({
+          title: 'Delete Product',
+          subtitle: `Remove "${prod ? prod.name : 'product'}" permanently from stock.`,
+          onAuthorized: () => executeDelete()
+        });
+      } else {
+        showConfirm('Delete Product?', 'Remove this product permanently from stock?', () => executeDelete());
+      }
     };
 
     window.openRestockModal = (prodId) => {
@@ -3087,9 +4069,10 @@
         return `
           <div onclick="openBillById('${b.id}')" class="bg-card border border-borderDark rounded-2xl p-3.5 flex items-center justify-between active:scale-[0.99] transition cursor-pointer">
             <div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-sm font-extrabold text-goldBright">${b.billNo}</span>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge}">${st}</span>
+                ${b.isRevised && st !== 'Voided' ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-gold/20 text-goldBright">REVISED</span>` : ''}
               </div>
               <p class="text-xs text-white font-medium mt-0.5">${b.customerName || 'Walk-in'}</p>
               <p class="text-[10px] text-gray-400 mt-0.5">${fmtDate(b.createdAt)}</p>
@@ -3529,12 +4512,26 @@
     window.deleteCurrentBizLoan = () => {
       const id = document.getElementById('blform-id').value;
       if (!id) return;
-      showConfirm('Delete Loan Facility?', 'Permanently delete this loan record and its ledger?', async () => {
+      const loan = state.bizLoans.find(x => x.id === id);
+      const executeDelete = async () => {
         await dbDelete('bizLoans', id);
+        if (state.managerSecurity.protectLoanReverse !== false) {
+          await logManagerAction('LOAN_DELETE', loan ? `${loan.lender} - ${loan.name}` : id, `Deleted loan facility (Rem: ${fmtRs(loan?.remainingBalance || 0)})`, 'Manager authorized deletion');
+        }
         closeModal('modal-bizloan-form');
         closeModal('modal-bizloan-detail');
         showToast('Loan facility deleted');
-      });
+      };
+
+      if (state.managerSecurity.protectLoanReverse !== false) {
+        requireManagerAuth({
+          title: 'Delete Loan Facility',
+          subtitle: `Permanently delete ${loan ? loan.name : 'this loan'} and its ledger.`,
+          onAuthorized: () => executeDelete()
+        });
+      } else {
+        showConfirm('Delete Loan Facility?', 'Permanently delete this loan record and its ledger?', () => executeDelete());
+      }
     };
 
     window.openBizLoanDetail = (loanId) => {
@@ -3882,7 +4879,7 @@
       const entry = (l.ledger || []).find(p => p.id === payId);
       if (!entry) return;
 
-      showConfirm('Reverse Loan Payment?', `Undo payment of ${fmtRs(entry.amount)} from ${entry.payDate}?`, async () => {
+      const executeReverse = async (reason = '') => {
         const balanceRestore = Number(entry.amount || 0) + Number(entry.rebate || 0);
         const newRemaining = Math.round((Number(l.remainingBalance || 0) + balanceRestore) * 100) / 100;
         const newTotalPaid = Math.max(0, Math.round((Number(l.totalPaid || 0) - Number(entry.amount || 0)) * 100) / 100);
@@ -3905,9 +4902,25 @@
           updatedAt: Date.now()
         }, l.id);
 
+        if (state.managerSecurity.protectLoanReverse !== false) {
+          await logManagerAction('LOAN_PAYMENT_REVERSE', `${l.lender} (${l.name})`, `Reversed payment of ${fmtRs(entry.amount)} from ${entry.payDate}`, reason || 'Manager authorized reversal');
+        }
+
         renderBizLoanDetail(l.id);
         showToast('Loan payment reversed!');
-      });
+      };
+
+      if (state.managerSecurity.protectLoanReverse !== false) {
+        requireManagerAuth({
+          title: 'Reverse Loan Payment',
+          subtitle: `Undo payment of ${fmtRs(entry.amount)} from ${entry.payDate}?`,
+          requireReason: true,
+          reasonPlaceholder: 'e.g. Wrong amount entered',
+          onAuthorized: (reason) => executeReverse(reason)
+        });
+      } else {
+        showConfirm('Reverse Loan Payment?', `Undo payment of ${fmtRs(entry.amount)} from ${entry.payDate}?`, () => executeReverse());
+      }
     };
 
     window.callLoanLender = () => {
@@ -4436,10 +5449,24 @@
     };
 
     window.deleteTransaction = (id) => {
-      showConfirm('Delete Entry?', 'Remove this entry from Accounts?', async () => {
+      const tx = state.transactions.find(x => x.id === id);
+      const executeDelete = async () => {
         await dbDelete('transactions', id);
+        if (state.managerSecurity.protectExpenseDelete !== false) {
+          await logManagerAction('TRANSACTION_DELETE', tx ? tx.title : id, `Deleted ${tx?.type || 'entry'} (${fmtRs(tx?.amount || 0)})`, 'Manager authorized deletion');
+        }
         showToast('Entry deleted');
-      });
+      };
+
+      if (state.managerSecurity.protectExpenseDelete !== false) {
+        requireManagerAuth({
+          title: 'Delete Financial Entry',
+          subtitle: `Remove "${tx ? tx.title : 'entry'}" (${fmtRs(tx?.amount || 0)}) from Accounts.`,
+          onAuthorized: () => executeDelete()
+        });
+      } else {
+        showConfirm('Delete Entry?', 'Remove this entry from Accounts?', () => executeDelete());
+      }
     };
 
     // ==================== EXPORT & SHARE REPORTS ====================
@@ -4581,11 +5608,13 @@
       const backup = {
         exportedAt: Date.now(),
         settings: state.settings,
+        managerSecurity: state.managerSecurity,
         products: state.products,
         customers: state.customers,
         bills: state.bills,
         transactions: state.transactions,
-        bizLoans: state.bizLoans
+        bizLoans: state.bizLoans,
+        managerLogs: state.managerLogs
       };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -4605,11 +5634,13 @@
         try {
           const data = JSON.parse(e.target.result);
           if (data.settings) await dbSave('settings', data.settings, 'shop_config');
+          if (data.managerSecurity) await dbSave('managerSecurity', data.managerSecurity);
           for (const p of (data.products || [])) await dbSave('products', p, p.id);
           for (const c of (data.customers || [])) await dbSave('customers', c, c.id);
           for (const b of (data.bills || [])) await dbSave('bills', b, b.id);
           for (const t of (data.transactions || [])) await dbSave('transactions', t, t.id);
           for (const l of (data.bizLoans || [])) await dbSave('bizLoans', l, l.id);
+          for (const log of (data.managerLogs || [])) await dbSave('managerLogs', log, log.id);
           closeModal('modal-settings');
           showToast('Backup restored successfully!');
         } catch (err) {
@@ -4621,14 +5652,21 @@
     };
 
     window.confirmClearAllData = () => {
-      showConfirm('Clear ALL Data?', 'This will permanently delete all products, customers, bills, loans, and accounts.', async () => {
-        for (const p of [...state.products]) await dbDelete('products', p.id);
-        for (const c of [...state.customers]) await dbDelete('customers', c.id);
-        for (const b of [...state.bills]) await dbDelete('bills', b.id);
-        for (const t of [...state.transactions]) await dbDelete('transactions', t.id);
-        for (const l of [...state.bizLoans]) await dbDelete('bizLoans', l.id);
-        closeModal('modal-settings');
-        showToast('All data cleared!');
+      requireManagerAuth({
+        title: 'Clear ALL Shop Data',
+        subtitle: 'WARNING: Permanently wipes all products, customers, bills, loans, and accounts!',
+        requireReason: true,
+        reasonPlaceholder: 'Enter mandatory reason to wipe all data...',
+        onAuthorized: async (reason) => {
+          for (const p of [...state.products]) await dbDelete('products', p.id);
+          for (const c of [...state.customers]) await dbDelete('customers', c.id);
+          for (const b of [...state.bills]) await dbDelete('bills', b.id);
+          for (const t of [...state.transactions]) await dbDelete('transactions', t.id);
+          for (const l of [...state.bizLoans]) await dbDelete('bizLoans', l.id);
+          await logManagerAction('CLEAR_ALL_DATA', 'Entire Workspace', 'All shop data cleared by Manager', reason);
+          closeModal('modal-settings');
+          showToast('All data cleared!');
+        }
       });
     };
 
