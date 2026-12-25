@@ -1,7 +1,12 @@
-const CACHE_NAME = 'lakmal-pos-cache-v1';
+const CACHE_NAME = 'lakmal-pos-cache-v4';
 const APP_SHELL = [
   './',
   './index.html',
+  './lakmal-invoices.js',
+  './lakmal-reports.js',
+  './lakmal-ai.js',
+  './lakmal-web.js',
+  './shop.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
