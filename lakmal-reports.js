@@ -89,6 +89,13 @@
       else if (paid > 0) partialCash += paid;
       creditCreated += due;
     });
+    (st.customers || []).forEach(c => {
+      (c.ledger || []).forEach(l => {
+        if (l.type === 'credit_add' && !l.billId && inRange(l.date)) {
+          creditCreated += Number(l.amount || 0);
+        }
+      });
+    });
 
     const loanCollectionsCash = periodTx.filter(t => t.type === 'loan_settlement' && !String(t.note || '').includes('Bank')).reduce((s, t) => s + Number(t.amount || 0), 0);
     const loanCollectionsBank = periodTx.filter(t => t.type === 'loan_settlement' && String(t.note || '').includes('Bank')).reduce((s, t) => s + Number(t.amount || 0), 0);
@@ -194,7 +201,7 @@
     const debtors = (st.customers || []).filter(c => Number(c.balance || 0) > 0).map(c => {
       const bal = Number(c.balance || 0);
       // Determine age from oldest unsettled activity or last bill date
-      const billEntries = (c.ledger || []).filter(l => l.type === 'bill' && Number(l.due || 0) > 0);
+      const billEntries = (c.ledger || []).filter(l => (l.type === 'bill' || l.type === 'credit_add') && Number(l.due ?? l.amount ?? 0) > 0);
       const refTs = billEntries.length ? billEntries[0].date : (c.updatedAt || nowTs);
       const ageDays = Math.max(0, Math.floor((nowTs - Number(refTs || nowTs)) / 86400000));
       const bucket = ageDays <= 30 ? '0-30d' : ageDays <= 60 ? '31-60d' : ageDays <= 90 ? '61-90d' : '90+d';
