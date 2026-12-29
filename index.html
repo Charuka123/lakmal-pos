@@ -896,17 +896,53 @@
           </button>
         </div>
 
-        <!-- Partial / Full Settlement Form -->
-        <div id="cprof-settle-box" class="bg-obsidian border border-borderDark rounded-2xl p-3.5 space-y-2.5">
-          <h4 class="text-xs font-bold text-gold flex items-center gap-1.5">
-            <i class="fa-solid fa-hand-holding-dollar"></i> Receive Partial / Full Payment
-          </h4>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-[10px] text-gray-400 block mb-1">Amount (Rs.) *</label>
-              <input id="cprof-pay-amount" type="number" min="1" placeholder="Any amount" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-gold" />
+        <!-- Auto-Detected Wrong Payments Recovery Banner -->
+        <div id="cprof-fix-banner" class="hidden bg-crimsonAcc/15 border border-crimsonAcc/50 rounded-2xl p-3 space-y-2">
+          <div class="flex items-start gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-crimsonAcc text-sm mt-0.5 shrink-0"></i>
+            <div class="min-w-0 flex-1">
+              <p id="cprof-fix-title" class="text-xs font-extrabold text-crimsonAcc">Wrong Payment Entries Detected</p>
+              <p id="cprof-fix-desc" class="text-[10.5px] text-gray-200 mt-0.5 leading-snug"></p>
             </div>
-            <div>
+          </div>
+          <button type="button" onclick="fixAllWrongCustomerPayments()" class="w-full py-2 rounded-xl bg-crimsonAcc text-white font-extrabold text-xs active:scale-95 transition shadow">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Fix All &rarr; Move to Loan Balance (Due)
+          </button>
+        </div>
+
+        <!-- Add Loan / Due OR Receive Payment Form -->
+        <div id="cprof-settle-box" class="bg-obsidian border border-borderDark rounded-2xl p-3.5 space-y-2.5">
+          <div class="grid grid-cols-2 gap-1.5 bg-card border border-borderDark rounded-xl p-1">
+            <button type="button" id="cprof-mode-credit" onclick="setCustomerSettleMode('credit')"
+              class="py-2 rounded-lg text-[11px] font-extrabold bg-crimsonAcc text-white transition flex items-center justify-center gap-1">
+              <i class="fa-solid fa-file-invoice-dollar"></i> + Add Loan (Due)
+            </button>
+            <button type="button" id="cprof-mode-payment" onclick="setCustomerSettleMode('payment')"
+              class="py-2 rounded-lg text-[11px] font-bold text-gray-400 transition flex items-center justify-center gap-1">
+              <i class="fa-solid fa-hand-holding-dollar"></i> Receive Payment
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <p id="cprof-settle-hint" class="text-[10px] text-gray-400 leading-snug">
+              Adds credit/due to customer Loan Balance (Does NOT add Cash Inflow).
+            </p>
+            <button type="button" id="cprof-btn-full-bal" onclick="fillCustomerFullBalance()" class="hidden text-[10px] font-extrabold text-emeraldAcc hover:underline shrink-0">
+              Full Bal
+            </button>
+          </div>
+
+          <div id="cprof-zero-bal-warn" class="hidden bg-amberAcc/15 border border-amberAcc/40 rounded-xl p-2.5 text-[11px] text-amberAcc font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-circle-info shrink-0"></i>
+            <span>Loan Balance is <b>Rs. 0.00</b>. To add a credit/due item, tap <b>"+ Add Loan (Due)"</b> above.</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div id="cprof-amount-wrap" class="col-span-2">
+              <label class="text-[10px] text-gray-400 block mb-1">Amount (Rs.) *</label>
+              <input id="cprof-pay-amount" type="number" min="1" step="0.01" placeholder="Enter amount" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-gold" />
+            </div>
+            <div id="cprof-method-wrap" class="hidden">
               <label class="text-[10px] text-gray-400 block mb-1">Method</label>
               <select id="cprof-pay-method" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold">
                 <option value="Cash">Cash</option>
@@ -914,9 +950,18 @@
               </select>
             </div>
           </div>
-          <input id="cprof-pay-note" type="text" placeholder="Optional note (e.g. Part payment)" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold" />
-          <button onclick="recordCustomerSettlement()" class="w-full py-2.5 rounded-xl bg-emeraldAcc text-obsidian font-extrabold text-xs active:scale-95 transition">
-            Record Payment & Update Balance
+
+          <input id="cprof-pay-note" type="text" placeholder="Item / Note (e.g. Photocopy, Printout, Books)" class="w-full bg-card border border-borderDark rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+
+          <div id="cprof-bill-link-wrap" class="hidden space-y-1">
+            <label class="text-[10px] text-amberAcc font-semibold block">Move Existing Paid Bill to Credit? (Optional)</label>
+            <select id="cprof-credit-bill" onchange="onCustomerCreditBillPick()" class="w-full bg-card border border-amberAcc/40 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold">
+              <option value="">Direct Loan / Due (No POS Bill)</option>
+            </select>
+          </div>
+
+          <button id="cprof-settle-submit" onclick="recordCustomerSettlement()" class="w-full py-2.5 rounded-xl bg-crimsonAcc text-white font-extrabold text-xs active:scale-95 transition">
+            + Add to Loan Balance (Due)
           </button>
         </div>
 
@@ -2095,6 +2140,7 @@
       txType: 'expense',
       activeReceiptBillId: null,
       activeCustomerId: null,
+      customerSettleMode: 'credit',
       activeBizLoanId: null,
       activeBizLoanDetailTab: 'pay',
       auditFilter: 'all',
@@ -4020,6 +4066,180 @@
       if (state.activeCustomerId) openCustomerFormModal(state.activeCustomerId);
     };
 
+    function recalculateCustomerFromLedger(rawLedger) {
+      const ledger = (Array.isArray(rawLedger) ? rawLedger : []).map(e => ({ ...e }));
+      let balance = 0;
+      let totalPurchases = 0;
+      let totalPaid = 0;
+
+      for (let i = 0; i < ledger.length; i++) {
+        const e = ledger[i];
+        const t = e.type || 'bill';
+        if (t === 'bill') {
+          const amt = Number(e.amount || 0);
+          const due = Number(e.due ?? amt);
+          const paid = Number(e.paid ?? Math.max(0, amt - due));
+          totalPurchases += amt;
+          totalPaid += paid;
+          balance += due;
+        } else if (t === 'credit_add') {
+          const amt = Number(e.amount || 0);
+          if (e.billId) {
+            totalPaid = Math.max(0, totalPaid - amt);
+          } else {
+            totalPurchases += amt;
+          }
+          balance += amt;
+        } else if (t === 'settlement') {
+          const amt = Number(e.amount || 0);
+          totalPaid += amt;
+          balance = Math.max(0, balance - amt);
+        } else if (t === 'void') {
+          const prevBill = ledger.slice(0, i).reverse().find(x => x.type === 'bill' && x.billNo === e.billNo);
+          const vTotal = prevBill ? Number(prevBill.amount || 0) : Number(e.amount || 0);
+          const vDue = prevBill ? Number(prevBill.due ?? 0) : 0;
+          const vPaid = prevBill ? Number(prevBill.paid ?? Math.max(0, vTotal - vDue)) : 0;
+          totalPurchases = Math.max(0, totalPurchases - vTotal);
+          totalPaid = Math.max(0, totalPaid - vPaid);
+          balance = Math.max(0, balance - vDue);
+        } else if (t === 'correction') {
+          const dTot = Number(e.diffTotal || 0);
+          const dDue = Number(e.diffDue || 0);
+          const dPaid = dTot - dDue;
+          totalPurchases = Math.max(0, totalPurchases + dTot);
+          totalPaid = Math.max(0, totalPaid + dPaid);
+          balance = Math.max(0, balance + dDue);
+        }
+        balance = Math.round(balance * 100) / 100;
+        totalPurchases = Math.round(totalPurchases * 100) / 100;
+        totalPaid = Math.round(totalPaid * 100) / 100;
+        e.runningBalance = balance;
+      }
+      return { ledger, balance, totalPurchases, totalPaid };
+    }
+
+    function findSuspiciousSettlementIndices(rawLedger) {
+      const ledger = Array.isArray(rawLedger) ? rawLedger : [];
+      const badIndices = [];
+      let bal = 0;
+      for (let i = 0; i < ledger.length; i++) {
+        const e = ledger[i];
+        const t = e.type || 'bill';
+        if (t === 'bill') bal += Number(e.due ?? e.amount ?? 0);
+        else if (t === 'credit_add') bal += Number(e.amount || 0);
+        else if (t === 'settlement') {
+          if (bal <= 0.01) badIndices.push(i);
+          else bal = Math.max(0, bal - Number(e.amount || 0));
+        } else if (t === 'void') {
+          const prevBill = ledger.slice(0, i).reverse().find(x => x.type === 'bill' && x.billNo === e.billNo);
+          if (prevBill) bal = Math.max(0, bal - Number(prevBill.due ?? 0));
+        } else if (t === 'correction') {
+          bal = Math.max(0, bal + Number(e.diffDue || 0));
+        }
+      }
+      return badIndices;
+    }
+
+    function findLinkedSettlementTransaction(cust, entry, excludeIds = new Set()) {
+      const txs = state.transactions || [];
+      if (entry.txId) {
+        const direct = txs.find(t => t.id === entry.txId && !excludeIds.has(t.id));
+        if (direct) return direct;
+      }
+      const amt = Number(entry.amount || 0);
+      const dt = Number(entry.date || 0);
+      const nameLow = String(cust.name || '').toLowerCase();
+      // Exact / close timestamp match first
+      let match = txs.find(t =>
+        !excludeIds.has(t.id) &&
+        t.type === 'loan_settlement' &&
+        Math.abs(Number(t.amount || 0) - amt) < 0.01 &&
+        Math.abs(Number(t.createdAt || 0) - dt) <= 15000 &&
+        (!nameLow || String(t.title || '').toLowerCase().includes(nameLow))
+      );
+      if (match) return match;
+      // Wider fallback (within 2 minutes)
+      return txs.find(t =>
+        !excludeIds.has(t.id) &&
+        t.type === 'loan_settlement' &&
+        Math.abs(Number(t.amount || 0) - amt) < 0.01 &&
+        Math.abs(Number(t.createdAt || 0) - dt) <= 120000 &&
+        (!nameLow || String(t.title || '').toLowerCase().includes(nameLow))
+      ) || null;
+    }
+
+    window.setCustomerSettleMode = (mode) => {
+      const c = state.customers.find(x => x.id === state.activeCustomerId);
+      const bal = Number(c?.balance || 0);
+      state.customerSettleMode = mode === 'payment' ? 'payment' : 'credit';
+      const isCredit = state.customerSettleMode === 'credit';
+
+      const credBtn = document.getElementById('cprof-mode-credit');
+      const payBtn = document.getElementById('cprof-mode-payment');
+      const hint = document.getElementById('cprof-settle-hint');
+      const fullBalBtn = document.getElementById('cprof-btn-full-bal');
+      const zeroWarn = document.getElementById('cprof-zero-bal-warn');
+      const amtWrap = document.getElementById('cprof-amount-wrap');
+      const methodWrap = document.getElementById('cprof-method-wrap');
+      const billWrap = document.getElementById('cprof-bill-link-wrap');
+      const noteInp = document.getElementById('cprof-pay-note');
+      const submitBtn = document.getElementById('cprof-settle-submit');
+
+      if (credBtn && payBtn) {
+        credBtn.className = isCredit
+          ? 'py-2 rounded-lg text-[11px] font-extrabold bg-crimsonAcc text-white transition flex items-center justify-center gap-1'
+          : 'py-2 rounded-lg text-[11px] font-bold text-gray-400 transition flex items-center justify-center gap-1';
+        payBtn.className = !isCredit
+          ? 'py-2 rounded-lg text-[11px] font-extrabold bg-emeraldAcc text-obsidian transition flex items-center justify-center gap-1'
+          : 'py-2 rounded-lg text-[11px] font-bold text-gray-400 transition flex items-center justify-center gap-1';
+      }
+      if (hint) {
+        hint.textContent = isCredit
+          ? 'Adds credit/due to customer Loan Balance (Does NOT add Cash Inflow).'
+          : 'Deducts received payment from Loan Balance & logs Cash Inflow.';
+      }
+      if (fullBalBtn) fullBalBtn.classList.toggle('hidden', isCredit || bal <= 0);
+      if (zeroWarn) zeroWarn.classList.toggle('hidden', isCredit || bal > 0);
+      if (amtWrap) amtWrap.className = isCredit ? 'col-span-2' : '';
+      if (methodWrap) methodWrap.classList.toggle('hidden', isCredit);
+      if (billWrap) billWrap.classList.toggle('hidden', !isCredit);
+      if (noteInp) {
+        noteInp.placeholder = isCredit
+          ? 'Item / Description (e.g. Photocopy, Printout, Books)'
+          : 'Optional note (e.g. Part payment / Cash)';
+      }
+      if (submitBtn) {
+        if (isCredit) {
+          submitBtn.disabled = false;
+          submitBtn.className = 'w-full py-2.5 rounded-xl bg-crimsonAcc text-white font-extrabold text-xs active:scale-95 transition';
+          submitBtn.textContent = '+ Add to Loan Balance (Due)';
+        } else {
+          submitBtn.disabled = bal <= 0;
+          submitBtn.className = bal <= 0
+            ? 'w-full py-2.5 rounded-xl bg-gray-700/50 text-gray-400 font-extrabold text-xs cursor-not-allowed'
+            : 'w-full py-2.5 rounded-xl bg-emeraldAcc text-obsidian font-extrabold text-xs active:scale-95 transition';
+          submitBtn.textContent = bal <= 0 ? 'No Loan Balance to Settle' : 'Record Payment & Update Balance';
+        }
+      }
+    };
+
+    window.fillCustomerFullBalance = () => {
+      const c = state.customers.find(x => x.id === state.activeCustomerId);
+      if (!c) return;
+      const bal = Number(c.balance || 0);
+      if (bal > 0) document.getElementById('cprof-pay-amount').value = bal.toFixed(2);
+    };
+
+    window.onCustomerCreditBillPick = () => {
+      const billId = document.getElementById('cprof-credit-bill')?.value || '';
+      if (!billId) return;
+      const b = state.bills.find(x => x.id === billId);
+      if (!b) return;
+      document.getElementById('cprof-pay-amount').value = Number(b.paidAmount || b.total || 0).toFixed(2);
+      const noteEl = document.getElementById('cprof-pay-note');
+      if (noteEl && !noteEl.value.trim()) noteEl.value = `Moved ${b.billNo} to Credit`;
+    };
+
     function renderCustomerProfile(custId) {
       const c = state.customers.find(x => x.id === custId);
       if (!c) return;
@@ -4036,28 +4256,78 @@
       document.getElementById('cprof-pay-amount').value = '';
       document.getElementById('cprof-pay-note').value = '';
 
-      const ledger = [...(c.ledger || [])].reverse();
-      document.getElementById('cprof-ledger').innerHTML = ledger.length === 0
+      // Populate optional Paid Bill reconciliation dropdown
+      const billSel = document.getElementById('cprof-credit-bill');
+      if (billSel) {
+        const paidBills = state.bills.filter(b => b.customerId === custId && b.status !== 'Voided' && Number(b.paidAmount || 0) > 0);
+        billSel.innerHTML = `<option value="">Direct Loan / Due (No POS Bill)</option>` +
+          paidBills.map(b => `<option value="${b.id}">${b.billNo} — Paid: ${fmtRs(b.paidAmount)} (Total: ${fmtRs(b.total)})</option>`).join('');
+      }
+
+      // Smart default: if Loan Balance is 0, default to Add Loan (Due) so credit items are never entered as payments
+      setCustomerSettleMode(bal > 0 ? 'payment' : 'credit');
+
+      // Detect any mistaken settlements entered while balance was Rs. 0.00
+      const rawLedger = Array.isArray(c.ledger) ? c.ledger : [];
+      const badIndices = findSuspiciousSettlementIndices(rawLedger);
+      const fixBanner = document.getElementById('cprof-fix-banner');
+      if (fixBanner) {
+        if (badIndices.length > 0) {
+          const badSum = badIndices.reduce((s, idx) => s + Number(rawLedger[idx]?.amount || 0), 0);
+          document.getElementById('cprof-fix-title').textContent = `${badIndices.length} Wrong Payment Entry(s) Found (${fmtRs(badSum)})`;
+          document.getElementById('cprof-fix-desc').textContent = `These were entered under "Payment" while Loan Balance was Rs. 0.00. Tap below to convert them to Loan (Due) and fix Reports & Cash Inflow automatically.`;
+          fixBanner.classList.remove('hidden');
+        } else {
+          fixBanner.classList.add('hidden');
+        }
+      }
+
+      const displayRows = rawLedger.map((entry, origIdx) => ({ entry, origIdx })).reverse();
+      document.getElementById('cprof-ledger').innerHTML = displayRows.length === 0
         ? `<p class="text-xs text-gray-500 text-center py-6">No bills or payments recorded yet.</p>`
-        : ledger.map(entry => {
+        : displayRows.map(({ entry, origIdx }) => {
             const isPay = entry.type === 'settlement';
+            const isCreditAdd = entry.type === 'credit_add';
             const isVoid = entry.type === 'void';
             const isCorr = entry.type === 'correction';
+            const isSuspect = isPay && badIndices.includes(origIdx);
             const corrDiffDue = Number(entry.diffDue || 0);
+            const titleTxt = isPay
+              ? `Settlement (${entry.method || 'Cash'})`
+              : isCreditAdd
+              ? (entry.billNo ? `Loan Added (${entry.billNo})` : 'Loan / Due Added')
+              : isVoid
+              ? entry.note
+              : isCorr
+              ? `Bill ${entry.billNo} (Revised)`
+              : `Bill ${entry.billNo}`;
+            const amtColor = isPay ? 'text-emeraldAcc' : isVoid ? 'text-gray-400' : isCorr ? 'text-goldBright' : 'text-crimsonAcc';
+            const amtSign = isPay ? '-' : isCreditAdd ? '+' : isVoid ? '' : isCorr ? (corrDiffDue >= 0 ? '+' : '-') : '+';
+            const amtVal = isPay || isCreditAdd ? entry.amount : isCorr ? Math.abs(corrDiffDue) : (entry.due ?? entry.amount);
+
             return `
-              <div class="bg-obsidian border ${isCorr ? 'border-gold/30' : 'border-borderDark'} rounded-xl p-3 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <p class="text-xs font-bold text-white truncate">
-                    ${isPay ? `Settlement (${entry.method || 'Cash'})` : isVoid ? entry.note : isCorr ? `Bill ${entry.billNo} (Revised)` : `Bill ${entry.billNo}`}
-                  </p>
-                  <p class="text-[10px] text-gray-400 truncate">${entry.note || ''} • ${fmtDate(entry.date)}</p>
+              <div class="bg-obsidian border ${isSuspect ? 'border-crimsonAcc/60' : isCreditAdd ? 'border-crimsonAcc/35' : isCorr ? 'border-gold/30' : 'border-borderDark'} rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <p class="text-xs font-bold text-white truncate">${titleTxt}</p>
+                      ${isSuspect ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-crimsonAcc/20 text-crimsonAcc">WRONG?</span>` : ''}
+                    </div>
+                    <p class="text-[10px] text-gray-400 truncate">${entry.note || ''} • ${fmtDate(entry.date)}</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-xs font-extrabold ${amtColor}">
+                      ${amtSign} ${fmtRs(amtVal)}
+                    </p>
+                    <p class="text-[10px] text-gray-500">Bal: ${fmtRs(entry.runningBalance)}</p>
+                  </div>
                 </div>
-                <div class="text-right shrink-0">
-                  <p class="text-xs font-extrabold ${isPay ? 'text-emeraldAcc' : isVoid ? 'text-gray-400' : isCorr ? 'text-goldBright' : 'text-crimsonAcc'}">
-                    ${isPay ? '-' : isVoid ? '' : isCorr ? (corrDiffDue >= 0 ? '+' : '-') : '+'} ${fmtRs(isPay ? entry.amount : isCorr ? Math.abs(corrDiffDue) : (entry.due ?? entry.amount))}
-                  </p>
-                  <p class="text-[10px] text-gray-500">Bal: ${fmtRs(entry.runningBalance)}</p>
-                </div>
+                ${(isPay || isCreditAdd) ? `
+                  <div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-borderDark/70">
+                    ${isPay ? `<button type="button" onclick="convertCustomerSettlementToLoan(${origIdx})" class="px-2 py-1 rounded-lg bg-crimsonAcc/15 border border-crimsonAcc/40 text-crimsonAcc text-[10px] font-bold active:scale-95 transition"><i class="fa-solid fa-arrow-right-arrow-left mr-1"></i>Move to Loan</button>` : ''}
+                    <button type="button" onclick="deleteCustomerManualLedgerEntry(${origIdx})" class="px-2 py-1 rounded-lg bg-card border border-borderDark text-gray-400 hover:text-crimsonAcc text-[10px] font-bold active:scale-95 transition"><i class="fa-solid fa-rotate-left mr-1"></i>Undo</button>
+                  </div>
+                ` : ''}
               </div>
             `;
           }).join('');
@@ -4066,26 +4336,82 @@
     window.recordCustomerSettlement = async () => {
       const c = state.customers.find(x => x.id === state.activeCustomerId);
       if (!c) return;
-      const amount = Number(document.getElementById('cprof-pay-amount').value || 0);
+      const amount = Math.round(Number(document.getElementById('cprof-pay-amount').value || 0) * 100) / 100;
+      const isCredit = state.customerSettleMode === 'credit';
       const method = document.getElementById('cprof-pay-method').value;
-      const note = document.getElementById('cprof-pay-note').value.trim() || 'Partial/Loan settlement';
+      const rawNote = document.getElementById('cprof-pay-note').value.trim();
 
-      if (amount <= 0) { showToast('Enter a valid payment amount', 'error'); return; }
+      if (amount <= 0) { showToast('Enter a valid amount', 'error'); return; }
       const now = Date.now();
-      const newBalance = Math.max(0, Number(c.balance || 0) - amount);
-      const newPaid = Number(c.totalPaid || 0) + amount;
-      const ledger = Array.isArray(c.ledger) ? [...c.ledger] : [];
-      ledger.push({
-        type: 'settlement',
-        amount,
-        method,
-        note,
-        runningBalance: newBalance,
-        date: now
-      });
+      const rawLedger = Array.isArray(c.ledger) ? [...c.ledger] : [];
 
-      await dbSave('customers', { balance: newBalance, totalPaid: newPaid, ledger, updatedAt: now }, c.id);
-      await dbSave('transactions', {
+      if (isCredit) {
+        const linkedBillId = document.getElementById('cprof-credit-bill')?.value || '';
+        const linkedBill = linkedBillId ? state.bills.find(b => b.id === linkedBillId) : null;
+        const adjAmt = linkedBill ? Math.min(amount, Number(linkedBill.paidAmount || 0)) : amount;
+        if (linkedBill && adjAmt <= 0) { showToast('Selected bill has no paid amount left to move', 'error'); return; }
+
+        const note = rawNote || (linkedBill ? `Moved ${linkedBill.billNo} to Credit` : 'Manual credit / due');
+        rawLedger.push({
+          id: 'cl_' + now + '_' + Math.random().toString(36).slice(2, 5),
+          type: 'credit_add',
+          billId: linkedBill ? linkedBill.id : null,
+          billNo: linkedBill ? linkedBill.billNo : null,
+          amount: adjAmt,
+          due: adjAmt,
+          note,
+          date: now
+        });
+
+        const rec = recalculateCustomerFromLedger(rawLedger);
+        await dbSave('customers', {
+          balance: rec.balance,
+          totalPurchases: rec.totalPurchases,
+          totalPaid: rec.totalPaid,
+          ledger: rec.ledger,
+          updatedAt: now
+        }, c.id);
+
+        if (linkedBill) {
+          const nextPaid = Math.max(0, Math.round((Number(linkedBill.paidAmount || 0) - adjAmt) * 100) / 100);
+          const nextDue = Math.max(0, Math.round((Number(linkedBill.total || 0) - nextPaid) * 100) / 100);
+          const nextStatus = nextPaid <= 0 ? 'Unpaid' : 'Partial';
+          await dbSave('bills', {
+            paidAmount: nextPaid,
+            dueAmount: nextDue,
+            status: nextStatus,
+            paymentMode: nextPaid <= 0 ? 'Credit' : 'Partial'
+          }, linkedBill.id);
+
+          const linkedTx = state.transactions.find(t => t.billId === linkedBill.id);
+          if (linkedTx) {
+            if (nextPaid <= 0) await dbDelete('transactions', linkedTx.id);
+            else await dbSave('transactions', { amount: nextPaid }, linkedTx.id);
+          }
+          await logManagerAction('CUSTOMER_CREDIT_ADJUST', `${c.name} (${linkedBill.billNo})`, `Moved ${fmtRs(adjAmt)} from Paid to Credit (${nextStatus})`, note);
+          renderCustomerProfile(c.id);
+          showToast(`Bill ${linkedBill.billNo} moved to ${nextStatus} & Loan updated!`);
+        } else {
+          await logManagerAction('CUSTOMER_CREDIT_ADD', c.name, `Added direct Loan/Due: ${fmtRs(adjAmt)} • New Bal: ${fmtRs(rec.balance)}`, note);
+          renderCustomerProfile(c.id);
+          showToast(`Added ${fmtRs(adjAmt)} to Loan! Balance: ${fmtRs(rec.balance)}`);
+        }
+        return;
+      }
+
+      // Guard: Do not allow recording a settlement payment if customer owes Rs. 0.00
+      const curBal = Number(c.balance || 0);
+      if (curBal <= 0) {
+        showToast('Loan Balance is Rs. 0.00! Switch to "+ Add Loan (Due)" to record credit.', 'error');
+        return;
+      }
+      if (amount > curBal + 0.01) {
+        showToast(`Amount exceeds Loan Balance (${fmtRs(curBal)})!`, 'error');
+        return;
+      }
+
+      const note = rawNote || 'Partial/Loan settlement';
+      const txId = await dbSave('transactions', {
         type: 'loan_settlement',
         title: `Loan Settlement - ${c.name}`,
         category: 'Loan Collection',
@@ -4095,8 +4421,176 @@
         auto: true
       });
 
+      rawLedger.push({
+        id: 'cs_' + now + '_' + Math.random().toString(36).slice(2, 5),
+        type: 'settlement',
+        amount,
+        method,
+        note,
+        txId,
+        date: now
+      });
+
+      const rec = recalculateCustomerFromLedger(rawLedger);
+      await dbSave('customers', {
+        balance: rec.balance,
+        totalPurchases: rec.totalPurchases,
+        totalPaid: rec.totalPaid,
+        ledger: rec.ledger,
+        updatedAt: now
+      }, c.id);
+
       renderCustomerProfile(c.id);
-      showToast(`Recorded ${fmtRs(amount)}! Remaining: ${fmtRs(newBalance)}`);
+      showToast(`Recorded ${fmtRs(amount)}! Remaining: ${fmtRs(rec.balance)}`);
+    };
+
+    window.convertCustomerSettlementToLoan = (origIdx) => {
+      const c = state.customers.find(x => x.id === state.activeCustomerId);
+      if (!c) return;
+      const rawLedger = Array.isArray(c.ledger) ? [...c.ledger] : [];
+      const entry = rawLedger[origIdx];
+      if (!entry || entry.type !== 'settlement') return;
+
+      showConfirm(
+        'Move Payment to Loan (Due)?',
+        `Convert "${entry.note || 'Settlement'}" (${fmtRs(entry.amount)}) from Paid into Loan Balance and remove it from Cash Inflow reports?`,
+        async () => {
+          const linkedTx = findLinkedSettlementTransaction(c, entry);
+          if (linkedTx) await dbDelete('transactions', linkedTx.id);
+
+          rawLedger[origIdx] = {
+            id: entry.id || ('cl_' + Date.now()),
+            type: 'credit_add',
+            amount: Number(entry.amount || 0),
+            due: Number(entry.amount || 0),
+            note: entry.note || 'Converted from payment to loan',
+            date: entry.date || Date.now()
+          };
+
+          const rec = recalculateCustomerFromLedger(rawLedger);
+          await dbSave('customers', {
+            balance: rec.balance,
+            totalPurchases: rec.totalPurchases,
+            totalPaid: rec.totalPaid,
+            ledger: rec.ledger,
+            updatedAt: Date.now()
+          }, c.id);
+
+          await logManagerAction('CUSTOMER_LEDGER_FIX', c.name, `Converted payment (${fmtRs(entry.amount)}) to Loan/Due • New Bal: ${fmtRs(rec.balance)}`, entry.note || 'Wrongly entered as payment');
+          renderCustomerProfile(c.id);
+          showToast(`Moved ${fmtRs(entry.amount)} to Loan Balance & fixed Reports!`);
+        }
+      );
+    };
+
+    window.fixAllWrongCustomerPayments = () => {
+      const c = state.customers.find(x => x.id === state.activeCustomerId);
+      if (!c) return;
+      const rawLedger = Array.isArray(c.ledger) ? [...c.ledger] : [];
+      const badIndices = findSuspiciousSettlementIndices(rawLedger);
+      if (badIndices.length === 0) return;
+      const totalFix = badIndices.reduce((s, idx) => s + Number(rawLedger[idx]?.amount || 0), 0);
+
+      showConfirm(
+        `Fix All ${badIndices.length} Entries?`,
+        `Convert all ${badIndices.length} wrong payment entries (${fmtRs(totalFix)}) for ${c.name} into Loan Balance (Due) and remove them from Cash Inflow in Reports?`,
+        async () => {
+          const deletedTxIds = new Set();
+          for (const idx of badIndices) {
+            const entry = rawLedger[idx];
+            if (!entry || entry.type !== 'settlement') continue;
+            const linkedTx = findLinkedSettlementTransaction(c, entry, deletedTxIds);
+            if (linkedTx) {
+              deletedTxIds.add(linkedTx.id);
+              await dbDelete('transactions', linkedTx.id);
+            }
+            rawLedger[idx] = {
+              id: entry.id || ('cl_' + Date.now() + '_' + idx),
+              type: 'credit_add',
+              amount: Number(entry.amount || 0),
+              due: Number(entry.amount || 0),
+              note: entry.note || 'Converted from payment to loan',
+              date: entry.date || Date.now()
+            };
+          }
+
+          const rec = recalculateCustomerFromLedger(rawLedger);
+          await dbSave('customers', {
+            balance: rec.balance,
+            totalPurchases: rec.totalPurchases,
+            totalPaid: rec.totalPaid,
+            ledger: rec.ledger,
+            updatedAt: Date.now()
+          }, c.id);
+
+          await logManagerAction('CUSTOMER_LEDGER_FIX', c.name, `Bulk-converted ${badIndices.length} wrong payments (${fmtRs(totalFix)}) to Loan/Due • Removed ${deletedTxIds.size} cash inflow tx • New Bal: ${fmtRs(rec.balance)}`, 'Bulk fix of credit entries logged as payments');
+          renderCustomerProfile(c.id);
+          showToast(`Fixed ${badIndices.length} entries! Loan Balance: ${fmtRs(rec.balance)}`);
+        }
+      );
+    };
+
+    window.deleteCustomerManualLedgerEntry = (origIdx) => {
+      const c = state.customers.find(x => x.id === state.activeCustomerId);
+      if (!c) return;
+      const rawLedger = Array.isArray(c.ledger) ? [...c.ledger] : [];
+      const entry = rawLedger[origIdx];
+      if (!entry || (entry.type !== 'settlement' && entry.type !== 'credit_add')) return;
+
+      const label = entry.type === 'settlement' ? 'Payment Settlement' : 'Loan / Due Entry';
+      showConfirm(
+        `Undo ${label}?`,
+        `Remove "${entry.note || label}" (${fmtRs(entry.amount)}) and recalculate ${c.name}'s balance & reports?`,
+        async () => {
+          if (entry.type === 'settlement') {
+            const linkedTx = findLinkedSettlementTransaction(c, entry);
+            if (linkedTx) await dbDelete('transactions', linkedTx.id);
+          } else if (entry.type === 'credit_add' && entry.billId) {
+            const b = state.bills.find(x => x.id === entry.billId);
+            if (b && b.status !== 'Voided') {
+              const adj = Number(entry.amount || 0);
+              const nextPaid = Math.min(Number(b.total || 0), Math.round((Number(b.paidAmount || 0) + adj) * 100) / 100);
+              const nextDue = Math.max(0, Math.round((Number(b.total || 0) - nextPaid) * 100) / 100);
+              const nextStatus = nextDue <= 0 ? 'Paid' : (nextPaid > 0 ? 'Partial' : 'Unpaid');
+              await dbSave('bills', {
+                paidAmount: nextPaid,
+                dueAmount: nextDue,
+                status: nextStatus,
+                paymentMode: nextDue <= 0 ? 'Cash' : (nextPaid > 0 ? 'Partial' : 'Credit')
+              }, b.id);
+
+              const linkedTx = state.transactions.find(t => t.billId === b.id);
+              if (nextPaid > 0) {
+                if (linkedTx) await dbSave('transactions', { amount: nextPaid }, linkedTx.id);
+                else await dbSave('transactions', {
+                  type: 'sale',
+                  title: `${nextStatus === 'Paid' ? 'Cash Sale' : 'Partial Sale'} (${b.billNo})`,
+                  category: 'POS Sales',
+                  amount: nextPaid,
+                  note: b.customerName,
+                  billId: b.id,
+                  createdAt: b.createdAt || Date.now(),
+                  auto: true
+                });
+              }
+            }
+          }
+
+          rawLedger.splice(origIdx, 1);
+          const rec = recalculateCustomerFromLedger(rawLedger);
+          await dbSave('customers', {
+            balance: rec.balance,
+            totalPurchases: rec.totalPurchases,
+            totalPaid: rec.totalPaid,
+            ledger: rec.ledger,
+            updatedAt: Date.now()
+          }, c.id);
+
+          await logManagerAction('CUSTOMER_LEDGER_UNDO', c.name, `Undid ${label} (${fmtRs(entry.amount)}) • New Bal: ${fmtRs(rec.balance)}`, entry.note || 'Manual ledger reversal');
+          renderCustomerProfile(c.id);
+          showToast(`${label} undone & reconciled!`);
+        }
+      );
     };
 
     window.sendCustomerLoanReminder = () => {
@@ -5778,7 +6272,12 @@
       const grossSales = periodBills.reduce((s, b) => s + Number(b.subtotal || b.total || 0), 0);
       const netSales = periodBills.reduce((s, b) => s + Number(b.total || 0), 0);
       const totalCOGS = periodBills.reduce((s, b) => s + Number(b.totalCost || 0), 0);
-      const creditGiven = periodBills.reduce((s, b) => s + Number(b.dueAmount || 0), 0);
+      const billCreditGiven = periodBills.reduce((s, b) => s + Number(b.dueAmount || 0), 0);
+      const manualCreditGiven = (state.customers || []).reduce((sum, c) => {
+        const entries = (c.ledger || []).filter(l => l.type === 'credit_add' && !l.billId && isInPeriod(l.date));
+        return sum + entries.reduce((es, e) => es + Number(e.amount || 0), 0);
+      }, 0);
+      const creditGiven = billCreditGiven + manualCreditGiven;
 
       const cashInflow = periodTx.filter(t => t.type !== 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
       const otherIncome = periodTx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
